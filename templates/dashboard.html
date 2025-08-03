@@ -1,0 +1,1315 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - WhatsApp Bot Dashboard{% endblock %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-3">
+                    <h4 class="text-white mb-4">
+                        <i class="fab fa-whatsapp"></i> WhatsApp Bot
+                    </h4>
+                    <nav class="nav flex-column">
+                        <a class="nav-link active" href="/">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a class="nav-link" href="/campaigns">
+                            <i class="fas fa-paper-plane"></i> Campaigns
+                        </a>
+                        <a class="nav-link" href="/messages">
+                            <i class="fas fa-comments"></i> Messages
+                        </a>
+                        <a class="nav-link" href="/profiles">
+                            <i class="fas fa-users"></i> Profiles
+                        </a>
+                        <a class="nav-link" href="/numbers">
+                            <i class="fas fa-phone"></i> Numbers
+                        </a>
+                        <a class="nav-link" href="/analytics">
+                            <i class="fas fa-chart-bar"></i> Analytics
+                        </a>
+                        <a class="nav-link" href="/settings">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                    </nav>
+                </div>
+            </div>
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 content-wrapper">
+                <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">Dashboard</span>
+                        <div class="navbar-nav ms-auto">
+                            <div class="d-flex align-items-center">
+                                <div class="connection-status">
+                                    <span class="badge bg-secondary" id="connectionStatus">Checking...</span>
+                                    <small class="text-muted" id="connectionInfo">Checking connection...</small>
+                                </div>
+                                <button class="btn btn-info btn-sm" onclick="showConnectionDetails()">
+                                    <i class="fas fa-info-circle"></i> Connection Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+                <div class="container-fluid">
+                    <!-- Welcome Section -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card border-0 bg-gradient-primary text-white">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-8">
+                                            <h2 class="mb-2">
+                                                <i class="fas fa-tachometer-alt me-2"></i>
+                                                System Dashboard
+                                            </h2>
+                                            <p class="mb-0 opacity-75">Real-time monitoring and system overview</p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="d-flex align-items-center justify-content-end">
+                                                <div class="me-3">
+                                                    <div class="text-white-50 small">System Status</div>
+                                                    <span class="badge bg-secondary" id="overallStatus">Checking...</span>
+                                                </div>
+                                                <div>
+                                                    <div class="text-white-50 small">Last Updated</div>
+                                                    <div class="text-white" id="lastUpdate">Just now</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Metrics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <div class="d-flex align-items-center justify-content-center mb-3">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                            <i class="fas fa-server fa-2x text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="mb-0 text-primary" id="systemUptime">0h 0m</h3>
+                                            <small class="text-muted">System Uptime</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar bg-primary" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <div class="d-flex align-items-center justify-content-center mb-3">
+                                        <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                                            <i class="fas fa-users fa-2x text-success"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="mb-0 text-success" id="activeProfiles">0</h3>
+                                            <small class="text-muted">Active Profiles</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar bg-success" id="profilesProgress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <div class="d-flex align-items-center justify-content-center mb-3">
+                                        <div class="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
+                                            <i class="fas fa-microchip fa-2x text-warning"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="mb-0 text-warning" id="cpuUsage">0%</h3>
+                                            <small class="text-muted">CPU Usage</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar bg-warning" id="cpuProgress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <div class="d-flex align-items-center justify-content-center mb-3">
+                                        <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                                            <i class="fas fa-memory fa-2x text-info"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="mb-0 text-info" id="memoryUsage">0%</h3>
+                                            <small class="text-muted">Memory Usage</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar bg-info" id="memoryProgress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Health & Performance -->
+                    <div class="row mb-4">
+                        <div class="col-md-8 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-chart-line text-primary me-2"></i>
+                                        System Performance
+                                    </h5>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="refreshSystemPerformance()">
+                                        <i class="fas fa-sync-alt"></i> Refresh
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <canvas id="performanceChart" height="200"></canvas>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="system-metrics">
+                                                <div class="metric-item d-flex justify-content-between align-items-center mb-3">
+                                                    <div>
+                                                        <i class="fas fa-network-wired text-primary me-2"></i>
+                                                        <span>Network I/O</span>
+                                                    </div>
+                                                    <span class="badge bg-primary" id="networkIO">0 MB/s</span>
+                                                </div>
+                                                <div class="metric-item d-flex justify-content-between align-items-center mb-3">
+                                                    <div>
+                                                        <i class="fas fa-hdd text-success me-2"></i>
+                                                        <span>Disk Usage</span>
+                                                    </div>
+                                                    <span class="badge bg-success" id="diskUsage">0%</span>
+                                                </div>
+                                                <div class="metric-item d-flex justify-content-between align-items-center mb-3">
+                                                    <div>
+                                                        <i class="fas fa-clock text-warning me-2"></i>
+                                                        <span>Response Time</span>
+                                                    </div>
+                                                    <span class="badge bg-warning" id="responseTime">0ms</span>
+                                                </div>
+                                                <div class="metric-item d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="fas fa-database text-info me-2"></i>
+                                                        <span>Database</span>
+                                                    </div>
+                                                    <span class="badge bg-info" id="dbStatus">Online</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent border-0">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-shield-alt text-success me-2"></i>
+                                        System Health
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="health-indicators">
+                                        <div class="health-item d-flex align-items-center mb-3">
+                                            <div class="health-icon me-3">
+                                                <i class="fas fa-circle text-success"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold">Connection</div>
+                                                <small class="text-muted">WhatsApp API</small>
+                                            </div>
+                                            <span class="badge bg-secondary" id="healthConnectionStatus">Checking...</span>
+                                        </div>
+                                        <div class="health-item d-flex align-items-center mb-3">
+                                            <div class="health-icon me-3">
+                                                <i class="fas fa-circle text-success"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold">API Server</div>
+                                                <small class="text-muted">REST API</small>
+                                            </div>
+                                            <span class="badge bg-secondary" id="apiStatus">Checking...</span>
+                                        </div>
+                                        <div class="health-item d-flex align-items-center mb-3">
+                                            <div class="health-icon me-3">
+                                                <i class="fas fa-circle text-success"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold">WebSocket</div>
+                                                <small class="text-muted">Real-time</small>
+                                            </div>
+                                            <span class="badge bg-secondary" id="websocketStatus">Checking...</span>
+                                        </div>
+                                        <div class="health-item d-flex align-items-center">
+                                            <div class="health-icon me-3">
+                                                <i class="fas fa-circle text-success"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold">Logs</div>
+                                                <small class="text-muted">System logs</small>
+                                            </div>
+                                            <span class="badge bg-success" id="logStatus">Normal</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="row mb-4">
+                        <div class="col-12 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-history text-primary me-2"></i>
+                                        Recent Activity
+                                    </h5>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="refreshActivityFeed()">
+                                        <i class="fas fa-sync-alt"></i> Refresh
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="activity-timeline" id="activityFeed">
+                                        <!-- Activity feed will be loaded here -->
+                                    </div>
+                                    <div id="activityFeedEmpty" class="text-center py-4" style="display: none;">
+                                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                        <h6 class="text-muted">No recent activity</h6>
+                                        <p class="text-muted small">System activity will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Profiles Management Modal -->
+<div class="modal fade" id="profilesModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-users text-info"></i> WhatsApp Profiles Management
+                </h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshProfiles()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="showAddProfile()">
+                        <i class="fas fa-plus"></i> Add Profile
+                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="profilesList">
+                    <!-- Profiles will be loaded here -->
+                </div>
+                <div id="profilesEmpty" class="text-center py-4" style="display: none;">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No profiles found</h6>
+                    <p class="text-muted small">Create your first WhatsApp profile to get started</p>
+                    <button class="btn btn-primary btn-sm" onclick="showAddProfile()">
+                        <i class="fas fa-plus"></i> Add Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Profile Modal -->
+<div class="modal fade" id="addProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addProfileModalTitle">
+                    <i class="fas fa-user-plus text-primary"></i> Add Profile
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="profileForm">
+                    <input type="hidden" id="profileId">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Profile Information</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Profile Name *</label>
+                                <input type="text" class="form-control" id="profileName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" id="profilePhone" placeholder="+905xxxxxxxxx">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Daily Message Limit</label>
+                                <input type="number" class="form-control" id="profileDailyLimit" value="100" min="1" max="1000">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Proxy Settings</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Proxy Type</label>
+                                <select class="form-control" id="profileProxyType">
+                                    <option value="residential">Residential</option>
+                                    <option value="datacenter">Datacenter</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Proxy IP</label>
+                                <input type="text" class="form-control" id="profileProxyIP" placeholder="192.168.1.100">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Proxy Port</label>
+                                <input type="number" class="form-control" id="profileProxyPort" placeholder="8080">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="profileProxyUser">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="profileProxyPass">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="mb-3">Session Settings</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="profileAutoBackup" checked>
+                                        <label class="form-check-label" for="profileAutoBackup">
+                                            Auto Backup Sessions
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="profileActive">
+                                        <label class="form-check-label" for="profileActive">
+                                            Set as Active Profile
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()">
+                    <i class="fas fa-save"></i> Save Profile
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Details Modal -->
+<div class="modal fade" id="profileDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user text-info"></i> Profile Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="profileDetailsContent">
+                <!-- Profile details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WhatsApp Connect Modal -->
+<div class="modal fade" id="connectWhatsAppModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Connect New WhatsApp Account</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="connectWhatsAppForm">
+          <div class="mb-3">
+            <label for="waAccountName" class="form-label">Profile Name</label>
+            <input type="text" class="form-control" id="waAccountName" required>
+          </div>
+          <div class="mb-3">
+            <label for="waPhoneNumber" class="form-label">Phone Number (optional)</label>
+            <input type="text" class="form-control" id="waPhoneNumber" placeholder="+905xxxxxxxxx">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitConnectWhatsApp()">Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- WhatsApp QR Modal -->
+<div class="modal fade" id="waQrModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Scan WhatsApp QR Code</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="waQrImage" src="" alt="QR Code" class="img-fluid mb-3">
+        <p class="text-muted">Scan this QR code with your WhatsApp app to connect.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Campaign Modal -->
+<div class="modal fade" id="createCampaignModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Campaign</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createCampaignForm">
+          <div class="mb-3">
+            <label for="campaignName" class="form-label">Campaign Name</label>
+            <input type="text" class="form-control" id="campaignName" required>
+          </div>
+          <div class="mb-3">
+            <label for="campaignTemplate" class="form-label">Template</label>
+            <select class="form-control" id="campaignTemplate">
+              <option value="Welcome">Welcome</option>
+              <option value="Promotion">Promotion</option>
+              <option value="Reminder">Reminder</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="targetCount" class="form-label">Target Count</label>
+            <input type="number" class="form-control" id="targetCount" value="100" min="1">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitCreateCampaign()">Create Campaign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Campaign Modal -->
+<div class="modal fade" id="bulkCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-layer-group text-white"></i> Create Bulk Campaign
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="bulkCampaignForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Campaign Name *</label>
+                                <input type="text" class="form-control" id="bulkCampaignName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Target Recipients *</label>
+                                <input type="number" class="form-control" id="bulkTargetCount" min="1" max="10000" value="1000" required>
+                                <small class="text-muted">Maximum 10,000 recipients per campaign</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Delay Between Messages (seconds)</label>
+                                <input type="number" class="form-control" id="bulkDelay" min="1" max="60" value="5">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Message Template</label>
+                                <select class="form-control" id="bulkCampaignTemplate">
+                                    <option value="">Custom Message</option>
+                                    <option value="welcome">Welcome Message</option>
+                                    <option value="promotion">Promotion</option>
+                                    <option value="newsletter">Newsletter</option>
+                                    <option value="reminder">Reminder</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Message Content *</label>
+                                <textarea class="form-control" id="bulkCampaignMessage" rows="4" required placeholder="Enter your message here..."></textarea>
+                                <small class="text-muted">Use {name} for personalization</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Bulk Campaign Features:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Send to 5000+ recipients efficiently</li>
+                            <li>Automatic rate limiting to avoid blocks</li>
+                            <li>Real-time progress tracking</li>
+                            <li>Automatic retry for failed messages</li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitBulkCampaign()">
+                    <i class="fas fa-rocket"></i> Create Bulk Campaign
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates Modal -->
+<div class="modal fade" id="templatesModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-list text-white"></i> Message Templates
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="templatesList">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Modal -->
+<div class="modal fade" id="analyticsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar text-white"></i> Campaign Analytics
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Campaign Performance</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Message Delivery Stats</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="deliveryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Top Performing Campaigns</h6>
+                            </div>
+                                <div class="card-body">
+                                <div id="topCampaignsList">
+                                    <!-- Top campaigns will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional CSS for Dashboard -->
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    
+    .shadow-sm {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+    }
+    
+    .system-metrics .metric-item {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        margin-bottom: 8px;
+    }
+    
+    .health-indicators .health-item {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        margin-bottom: 8px;
+    }
+    
+    .health-icon i {
+        font-size: 12px;
+    }
+    
+    .activity-timeline .activity-item {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        margin-bottom: 8px;
+    }
+    
+    .activity-icon i {
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        height: 6px !important;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.375rem 0.75rem;
+    }
+    
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    
+    .btn-sm {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .text-primary { color: #667eea !important; }
+    .text-success { color: #28a745 !important; }
+    .text-warning { color: #ffc107 !important; }
+    .text-info { color: #17a2b8 !important; }
+    .text-danger { color: #dc3545 !important; }
+    
+    .bg-primary { background-color: #667eea !important; }
+    .bg-success { background-color: #28a745 !important; }
+    .bg-warning { background-color: #ffc107 !important; }
+    .bg-info { background-color: #17a2b8 !important; }
+    .bg-danger { background-color: #dc3545 !important; }
+    
+    .bg-primary.bg-opacity-10 { background-color: rgba(102, 126, 234, 0.1) !important; }
+    .bg-success.bg-opacity-10 { background-color: rgba(40, 167, 69, 0.1) !important; }
+    .bg-warning.bg-opacity-10 { background-color: rgba(255, 193, 7, 0.1) !important; }
+    .bg-info.bg-opacity-10 { background-color: rgba(23, 162, 184, 0.1) !important; }
+    
+    .rounded-circle {
+        border-radius: 50% !important;
+    }
+    
+    .p-3 {
+        padding: 1rem !important;
+    }
+    
+    .me-3 {
+        margin-right: 1rem !important;
+    }
+    
+    .mb-3 {
+        margin-bottom: 1rem !important;
+    }
+    
+    .mb-2 {
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .mb-0 {
+        margin-bottom: 0 !important;
+    }
+    
+    .d-flex {
+        display: flex !important;
+    }
+    
+    .align-items-center {
+        align-items: center !important;
+    }
+    
+    .justify-content-center {
+        justify-content: center !important;
+    }
+    
+    .text-center {
+        text-align: center !important;
+    }
+    
+    .text-muted {
+        color: #6c757d !important;
+    }
+    
+    .fw-bold {
+        font-weight: 700 !important;
+    }
+    
+    .flex-grow-1 {
+        flex-grow: 1 !important;
+    }
+    
+    .d-grid {
+        display: grid !important;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem !important;
+    }
+    
+    .btn-outline-primary {
+        color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .btn-outline-primary:hover {
+        color: #fff;
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .btn-outline-success {
+        color: #28a745;
+        border-color: #28a745;
+    }
+    
+    .btn-outline-success:hover {
+        color: #fff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+    
+    .btn-outline-info {
+        color: #17a2b8;
+        border-color: #17a2b8;
+    }
+    
+    .btn-outline-info:hover {
+        color: #fff;
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+    
+    .btn-outline-warning {
+        color: #ffc107;
+        border-color: #ffc107;
+    }
+    
+    .btn-outline-warning:hover {
+        color: #fff;
+        background-color: #ffc107;
+        border-color: #ffc107;
+    }
+    
+    .btn-outline-secondary {
+        color: #6c757d;
+        border-color: #6c757d;
+    }
+    
+    .btn-outline-secondary:hover {
+        color: #fff;
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    
+    .opacity-75 {
+        opacity: 0.75 !important;
+    }
+    
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.5) !important;
+    }
+    
+    .text-white {
+        color: #fff !important;
+    }
+    
+    .bg-transparent {
+        background-color: transparent !important;
+    }
+    
+    .border-0 {
+        border: 0 !important;
+    }
+    
+    .h-100 {
+        height: 100% !important;
+    }
+    
+    .w-100 {
+        width: 100% !important;
+    }
+    
+    .justify-content-between {
+        justify-content: space-between !important;
+    }
+    
+    .align-items-start {
+        align-items: flex-start !important;
+    }
+    
+    .small {
+        font-size: 0.875em !important;
+    }
+    
+    .opacity-75 {
+        opacity: 0.75 !important;
+    }
+</style>
+
+    <script>
+    let performanceChart;
+    let systemInfoInterval;
+    let systemMetricsInterval;
+    let dashboardStatsInterval;
+    let performanceInterval;
+    let healthInterval;
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+        loadSystemInfo();
+        loadSystemMetrics();
+        loadDashboardStats();
+        loadPerformanceData();
+        loadHealthData();
+        loadActivityFeed();
+        
+        // Setup real-time updates
+        setupRealTimeUpdates();
+        
+        // Initialize performance chart
+        initializePerformanceChart();
+    });
+
+    function loadSystemInfo() {
+        enhancedFetch('/api/system/info')
+            .then(data => {
+                document.getElementById('systemUptime').textContent = data.uptime || '0h 0m';
+                
+                // Update overall status based on connection status
+                const overallStatus = document.getElementById('overallStatus');
+                if (data.connection_status === 'connected' || data.active_profiles > 0) {
+                    overallStatus.textContent = 'Operational';
+                    overallStatus.className = 'badge bg-success';
+                } else {
+                    overallStatus.textContent = 'Disconnected';
+                    overallStatus.className = 'badge bg-secondary';
+                }
+                
+                document.getElementById('lastUpdate').textContent = 'Just now';
+            })
+            .catch(error => {
+                console.error('Failed to load system info:', error);
+                // Set status to error if API call fails
+                const overallStatus = document.getElementById('overallStatus');
+                overallStatus.textContent = 'Error';
+                overallStatus.className = 'badge bg-danger';
+            });
+    }
+
+    function loadSystemMetrics() {
+        enhancedFetch('/api/system/metrics')
+            .then(data => {
+                // Update CPU usage
+                const cpuUsage = data.cpu_usage || 0;
+                document.getElementById('cpuUsage').textContent = cpuUsage + '%';
+                document.getElementById('cpuProgress').style.width = cpuUsage + '%';
+                
+                // Update memory usage
+                const memoryUsage = data.memory_usage || 0;
+                document.getElementById('memoryUsage').textContent = memoryUsage + '%';
+                document.getElementById('memoryProgress').style.width = memoryUsage + '%';
+                
+                // Update active profiles
+                const activeProfiles = data.active_profiles || 0;
+                const totalProfiles = data.total_profiles || 0;
+                document.getElementById('activeProfiles').textContent = activeProfiles;
+                const profileRate = totalProfiles > 0 ? (activeProfiles / totalProfiles * 100) : 0;
+                document.getElementById('profilesProgress').style.width = profileRate + '%';
+            })
+            .catch(error => {
+                console.error('Failed to load system metrics:', error);
+            });
+    }
+
+    function loadDashboardStats() {
+        enhancedFetch('/api/dashboard/stats')
+            .then(data => {
+                // Update connection status in navbar
+                const connectionStatus = document.getElementById('connectionStatus');
+                const connectionInfo = document.getElementById('connectionInfo');
+                
+                if (data.profiles?.active > 0) {
+                    connectionStatus.className = 'badge bg-success';
+                    connectionStatus.textContent = 'Connected';
+                    connectionInfo.textContent = `${data.profiles.active} active profiles`;
+                } else {
+                    connectionStatus.className = 'badge bg-secondary';
+                    connectionStatus.textContent = 'Disconnected';
+                    connectionInfo.textContent = '0 active profiles';
+                }
+                
+                // Also update overall status based on connection
+                const overallStatus = document.getElementById('overallStatus');
+                if (data.profiles?.active > 0) {
+                    overallStatus.textContent = 'Operational';
+                    overallStatus.className = 'badge bg-success';
+                } else {
+                    overallStatus.textContent = 'Disconnected';
+                    overallStatus.className = 'badge bg-secondary';
+                }
+            })
+            .catch(error => {
+                console.error('Failed to load dashboard stats:', error);
+                // Set status to error if API call fails
+                const overallStatus = document.getElementById('overallStatus');
+                overallStatus.textContent = 'Error';
+                overallStatus.className = 'badge bg-danger';
+                
+                // Also update connection status to error
+                const connectionStatus = document.getElementById('connectionStatus');
+                const connectionInfo = document.getElementById('connectionInfo');
+                connectionStatus.className = 'badge bg-danger';
+                connectionStatus.textContent = 'Error';
+                connectionInfo.textContent = 'Connection error';
+            });
+    }
+
+    function loadPerformanceData() {
+        enhancedFetch('/api/dashboard/performance')
+            .then(data => {
+                // Update performance metrics
+                document.getElementById('networkIO').textContent = data.network_io + ' MB/s';
+                document.getElementById('diskUsage').textContent = data.disk_usage + '%';
+                document.getElementById('responseTime').textContent = data.response_time + 'ms';
+                document.getElementById('dbStatus').textContent = data.db_status;
+                
+                // Update chart
+                updatePerformanceChart(data);
+            })
+            .catch(error => {
+                console.error('Failed to load performance data:', error);
+            });
+    }
+
+    function loadHealthData() {
+        console.log('Loading health data...');
+        enhancedFetch('/api/dashboard/health')
+            .then(data => {
+                console.log('Health data received:', data);
+                // Update health indicators
+                updateHealthIndicator('connection', data.connection, 'healthConnectionStatus');
+                updateHealthIndicator('api_server', data.api_server, 'apiStatus');
+                updateHealthIndicator('websocket', data.websocket, 'websocketStatus');
+                updateHealthIndicator('logs', data.logs, 'logStatus');
+                
+                // Also update overall status based on connection health
+                const overallStatus = document.getElementById('overallStatus');
+                if (data.connection.status === 'Connected') {
+                    overallStatus.textContent = 'Operational';
+                    overallStatus.className = 'badge bg-success';
+                } else {
+                    overallStatus.textContent = 'Disconnected';
+                    overallStatus.className = 'badge bg-secondary';
+                }
+            })
+            .catch(error => {
+                console.error('Failed to load health data:', error);
+                // Set status to error if API call fails
+                const overallStatus = document.getElementById('overallStatus');
+                overallStatus.textContent = 'Error';
+                overallStatus.className = 'badge bg-danger';
+                
+                // Also update health indicators to error
+                const healthIndicators = ['healthConnectionStatus', 'apiStatus', 'websocketStatus', 'logStatus'];
+                healthIndicators.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = 'Error';
+                        element.className = 'badge bg-danger';
+                    }
+                });
+            });
+    }
+
+    function updateHealthIndicator(type, data, statusElementId) {
+        const statusElement = document.getElementById(statusElementId || (type + 'Status'));
+        console.log('Updating health indicator:', type, data, statusElementId, statusElement);
+        
+        if (statusElement) {
+            statusElement.textContent = data.status;
+            statusElement.className = `badge bg-${data.icon}`;
+            console.log('Health indicator updated successfully');
+        } else {
+            console.error('Health indicator element not found:', statusElementId || (type + 'Status'));
+        }
+    }
+
+    function loadActivityFeed() {
+        enhancedFetch('/api/activity')
+            .then(data => {
+                const container = document.getElementById('activityFeed');
+                const emptyDiv = document.getElementById('activityFeedEmpty');
+                
+                if (!data || data.length === 0) {
+                    container.innerHTML = '';
+                    emptyDiv.style.display = 'block';
+                    return;
+                }
+                
+                emptyDiv.style.display = 'none';
+                
+                container.innerHTML = data.slice(0, 10).map(activity => `
+                    <div class="activity-item d-flex align-items-start">
+                        <div class="activity-icon me-3">
+                            <i class="fas fa-${getActivityIcon(activity.level)} text-${getActivityColor(activity.level)}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">${activity.title || 'System Activity'}</div>
+                            <small class="text-muted">${activity.message}</small>
+                            <div class="text-muted small">${formatTime(activity.timestamp)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(error => {
+                console.error('Failed to load activity feed:', error);
+            });
+    }
+
+    function initializePerformanceChart() {
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        performanceChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['CPU', 'Memory', 'Disk', 'Network'],
+                datasets: [{
+                    data: [0, 0, 0, 0],
+                    backgroundColor: [
+                        '#ffc107',
+                        '#17a2b8',
+                        '#28a745',
+                        '#007bff'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    function updatePerformanceChart(data) {
+        if (performanceChart) {
+            performanceChart.data.datasets[0].data = [
+                data.cpu_usage,
+                data.memory_usage,
+                data.disk_usage,
+                Math.min((data.network_io / 5) * 100, 100)
+            ];
+            performanceChart.update();
+        }
+    }
+
+    function setupRealTimeUpdates() {
+        // Update system info every 10 seconds for real-time status
+        systemInfoInterval = setInterval(loadSystemInfo, 10000);
+        
+        // Update system metrics every 15 seconds
+        systemMetricsInterval = setInterval(loadSystemMetrics, 15000);
+        
+        // Update dashboard stats every 10 seconds for real-time connection status
+        dashboardStatsInterval = setInterval(loadDashboardStats, 10000);
+        
+        // Update performance data every 15 seconds
+        performanceInterval = setInterval(loadPerformanceData, 15000);
+        
+        // Update health data every 10 seconds for real-time health status
+        healthInterval = setInterval(loadHealthData, 10000);
+        
+        // Update activity feed every 30 seconds
+        setInterval(loadActivityFeed, 30000);
+    }
+
+    // Refresh functions for buttons
+    function refreshSystemPerformance() {
+        loadSystemInfo();
+        loadSystemMetrics();
+        loadDashboardStats();
+        loadPerformanceData();
+        loadHealthData();
+        showNotification('System performance refreshed', 'success');
+    }
+
+    function refreshSystemInfo() {
+        loadSystemInfo();
+        loadSystemMetrics();
+        loadDashboardStats();
+        showNotification('System information refreshed', 'success');
+    }
+
+    function showPerformanceMetrics() {
+        loadPerformanceData();
+        showNotification('Performance metrics updated', 'info');
+    }
+
+    function showResourceUsage() {
+        loadSystemMetrics();
+        showNotification('Resource usage updated', 'info');
+    }
+
+    function showSystemLogs() {
+        loadActivityFeed();
+        showNotification('System logs refreshed', 'info');
+    }
+
+    function refreshActivityFeed() {
+        loadActivityFeed();
+    }
+
+    function showSystemDetails() {
+        loadSystemInfo();
+        showNotification('System details updated', 'info');
+    }
+
+    // Utility functions
+    function getActivityIcon(level) {
+        switch (level) {
+            case 'error': return 'times-circle';
+            case 'warning': return 'exclamation-triangle';
+            case 'info': return 'info-circle';
+            default: return 'check-circle';
+        }
+    }
+
+    function getActivityColor(level) {
+        switch (level) {
+            case 'error': return 'danger';
+            case 'warning': return 'warning';
+            case 'info': return 'info';
+            default: return 'success';
+        }
+    }
+
+    function formatTime(timestamp) {
+        const date = new Date(timestamp);
+        const now = new Date();
+        const diff = now - date;
+        
+        if (diff < 60000) return 'Just now';
+        if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+        if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+        return date.toLocaleDateString();
+    }
+
+    function showConnectionDetails() {
+        const modal = new bootstrap.Modal(document.getElementById('connectionDetailsModal'));
+        modal.show();
+        loadConnectionDetails();
+    }
+
+    function showNotification(message, type = 'info') {
+        // Simple notification system
+        console.log(`${type.toUpperCase()}: ${message}`);
+        
+        // You can implement a toast notification here
+        const alertClass = type === 'success' ? 'alert-success' : 
+                          type === 'warning' ? 'alert-warning' : 
+                          type === 'error' ? 'alert-danger' : 'alert-info';
+                          
+        // Create temporary notification
+        const notification = document.createElement('div');
+        notification.className = `alert ${alertClass} position-fixed top-0 end-0 m-3`;
+        notification.style.zIndex = '9999';
+        notification.innerHTML = `
+            <i class="fas fa-${getActivityIcon(type)} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 3000);
+    }
+    </script>
+{% endblock %} 

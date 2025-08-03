@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campaign Details - WhatsApp Bot Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <a href="/campaigns" class="btn btn-outline-primary mb-3"><i class="fas fa-arrow-left"></i> Back to Campaigns</a>
+        <h2>Campaign Details</h2>
+        {% if campaign %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4>{{ campaign.name }}</h4>
+                <p><b>Manager:</b> {{ campaign.manager }}</p>
+                <p><b>Status:</b> <span id="statusText">{{ campaign.status }}</span></p>
+                <p><b>Created:</b> {{ campaign.created }}</p>
+                <p><b>Progress:</b> <span id="progressText">{{ campaign.progress }}</span></p>
+                <h5>Campaign Settings</h5>
+                <table class="table table-bordered w-auto">
+                  <tr><th>Manager</th><td>{{ campaign.manager }}</td></tr>
+                  <tr><th>Min Wait (sec)</th><td>{{ campaign.min_wait }}</td></tr>
+                  <tr><th>Max Wait (sec)</th><td>{{ campaign.max_wait }}</td></tr>
+                  <tr><th>Break After</th><td>{{ campaign.break_after }}</td></tr>
+                  <tr><th>Break Random</th><td>{{ campaign.break_random }}</td></tr>
+                  <tr><th>Break Min (min)</th><td>{{ campaign.break_min }}</td></tr>
+                  <tr><th>Break Max (min)</th><td>{{ campaign.break_max }}</td></tr>
+                  <tr><th>Max Hourly</th><td>{{ campaign.max_hourly }}</td></tr>
+                  <tr><th>Max Daily</th><td>{{ campaign.max_daily }}</td></tr>
+                </table>
+                {% if campaign.status == 'Completed' %}
+                <a href="/api/campaigns/{{ campaign.id }}/report" class="btn btn-success me-2" target="_blank"><i class="fas fa-file-download"></i> Download Report</a>
+                {% endif %}
+                {% if campaign.status == 'Active' %}
+                <button class="btn btn-danger me-2" onclick="stopCampaign({{ campaign.id }})">Stop Campaign</button>
+                {% elif campaign.status in ['Failed', 'Stopped'] %}
+                <button class="btn btn-success" onclick="retryCampaign({{ campaign.id }})">Retry Campaign</button>
+                {% endif %}
+            </div>
+        </div>
+        <!-- Live Progress Bar -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Live Progress</h5>
+                <div class="progress mb-2">
+                    <div id="progressBar" class="progress-bar" style="width: 0%">0%</div>
+                </div>
+                <div id="liveProgressText">Waiting for campaign...</div>
+                <div id="etaText" class="text-muted small"></div>
+            </div>
+        </div>
+        <!-- Live Log -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Live Log</h5>
+                <div id="liveLog" class="activity-log"></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger">Campaign not found.</div>
+        {% endif %}
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+    var campaignId = {{ campaign.id if campaign else 'null' }};
+    var socket = io();
+    function formatTime(ts) {
+        var d = new Date(ts);
+        return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+    }
+    socket.on('progress', function(data) {
+        if (data.campaign_id != campaignId) return;
+        var [current, total] = data.progress.split('/').map(Number);
+        var percent = Math.round((current/total)*100);
+        document.getElementById('progressBar').style.width = percent + '%';
+        document.getElementById('progressBar').textContent = percent + '%';
+        document.getElementById('liveProgressText').textContent = 'Progress: ' + data.progress;
+        document.getElementById('progressText').textContent = data.progress;
+        if (data.eta_seconds !== undefined) {
+            var min = Math.floor(data.eta_seconds/60);
+            var sec = data.eta_seconds%60;
+            document.getElementById('etaText').textContent = 'Estimated time left: ' + min + ' min ' + sec + ' sec';
+        }
+    });
+    socket.on('log', function(data) {
+        if (data.campaign_id != campaignId) return;
+        var logDiv = document.getElementById('liveLog');
+        var entry = document.createElement('div');
+        entry.className = 'log-entry log-' + (data.type || 'info');
+        var icon = '<i class="fas fa-info-circle text-primary"></i>';
+        if (data.type === 'success') icon = '<i class="fas fa-check-circle text-success"></i>';
+        if (data.type === 'error') icon = '<i class="fas fa-times-circle text-danger"></i>';
+        if (data.type === 'warning') icon = '<i class="fas fa-exclamation-triangle text-warning"></i>';
+        entry.innerHTML = icon +
+            ' <small class="text-muted">' + (data.timestamp ? formatTime(data.timestamp) : 'Now') + '</small>' +
+            '<p class="mb-0 d-inline"> ' + data.msg + '</p>';
+        logDiv.insertBefore(entry, logDiv.firstChild);
+        while (logDiv.children.length > 50) logDiv.removeChild(logDiv.lastChild);
+    });
+    function stopCampaign(id) {
+        fetch(`/api/campaigns/${id}/stop`, {method: 'POST'}).then(r => r.json()).then(resp => {
+            document.getElementById('statusText').textContent = 'Stopped';
+            alert('Campaign stopped!');
+        });
+    }
+    function retryCampaign(id) {
+        fetch(`/api/campaigns`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ ...campaign, status: 'Pending' })
+        }).then(r => r.json()).then(resp => {
+            alert('Campaign retry started!');
+            window.location.href = '/campaigns/' + resp.campaign.id;
+        });
+    }
+    </script>
+    <style>
+    .activity-log {
+        max-height: 400px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+    }
+    .log-entry {
+        margin-bottom: 8px;
+        padding: 8px;
+        background: white;
+        border-radius: 5px;
+        border-left: 4px solid #667eea;
+    }
+    .log-info i { color: #0d6efd; }
+    .log-success i { color: #198754; }
+    .log-error i { color: #dc3545; }
+    .log-warning i { color: #ffc107; }
+    </style>
+</body>
+</html> 

@@ -1,0 +1,786 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - WhatsApp Bot Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+            <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar p-0">
+            <div class="p-3">
+                <h4 class="text-white mb-4">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Bot
+                </h4>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/campaigns">
+                        <i class="fas fa-paper-plane"></i> Campaigns
+                    </a>
+                    <a class="nav-link" href="/messages">
+                        <i class="fas fa-comments"></i> Messages
+                    </a>
+                    <a class="nav-link" href="/profiles">
+                        <i class="fas fa-users"></i> Profiles
+                    </a>
+                    <a class="nav-link" href="/numbers">
+                        <i class="fas fa-phone"></i> Numbers
+                    </a>
+                    <a class="nav-link" href="/analytics">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                    <a class="nav-link active" href="/settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
+                <div class="container-fluid">
+                    <span class="navbar-brand">Settings</span>
+                    <div class="navbar-nav ms-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="connection-status">
+                                <span class="badge bg-secondary" id="connectionStatus">Disconnected</span>
+                                <small class="text-muted" id="connectionInfo">0 active profiles</small>
+                            </div>
+                            <button class="btn btn-info btn-sm" onclick="showConnectionDetails()">
+                                <i class="fas fa-info-circle"></i> Connection Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="container-fluid">
+                <!-- Settings Section -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-cog"></i> Bot Settings
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="settingsForm" class="mt-3">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-user"></i> Active Manager
+                                            </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="activeManager" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="refreshActiveManager()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                                            <small class="text-muted">Manager name from active profile (auto-detected)</small>
+                </div>
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-clock"></i> Min Wait (sec)
+                                            </label>
+                    <input type="number" class="form-control" name="min_wait" id="min_wait" min="1" value="8" required>
+                                            <small class="text-muted">Minimum delay between messages</small>
+                </div>
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-clock"></i> Max Wait (sec)
+                                            </label>
+                    <input type="number" class="form-control" name="max_wait" id="max_wait" min="1" value="12" required>
+                                            <small class="text-muted">Maximum delay between messages</small>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-pause"></i> Break After (messages)
+                                            </label>
+                    <input type="number" class="form-control" name="break_after" id="break_after" min="1" value="40" required>
+                                            <small class="text-muted">Messages before break</small>
+                </div>
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-random"></i> Break Random (+)
+                                            </label>
+                    <input type="number" class="form-control" name="break_random" id="break_random" min="0" value="10" required>
+                                            <small class="text-muted">Additional random seconds</small>
+                </div>
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-hourglass-start"></i> Break Min (min)
+                                            </label>
+                    <input type="number" class="form-control" name="break_min" id="break_min" min="1" value="3" required>
+                                            <small class="text-muted">Minimum break duration</small>
+                </div>
+                <div class="col-md-3 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-hourglass-end"></i> Break Max (min)
+                                            </label>
+                    <input type="number" class="form-control" name="break_max" id="break_max" min="1" value="5" required>
+                                            <small class="text-muted">Maximum break duration</small>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-chart-line"></i> Max Hourly Messages
+                                            </label>
+                    <input type="number" class="form-control" name="max_hourly" id="max_hourly" min="1" value="100" required>
+                                            <small class="text-muted">Maximum messages per hour</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-calendar-day"></i> Max Daily Messages
+                                            </label>
+                                            <input type="number" class="form-control" name="max_daily" id="max_daily" min="1" value="500" required>
+                                            <small class="text-muted">Maximum messages per day</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Save Settings
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="resetToDefaults()">
+                                            <i class="fas fa-undo"></i> Reset to Defaults
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-info-circle"></i> Quick Info
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <h6><i class="fas fa-lightbulb"></i> Tips</h6>
+                                    <ul class="mb-0">
+                                        <li>Adjust delays to avoid spam detection</li>
+                                        <li>Set reasonable hourly/daily limits</li>
+                                        <li>Test settings before campaigns</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+                <!-- Backup & Restore -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-download text-info"></i> Backup & Restore
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Backup Options</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="backupTemplates" checked>
+                                        <label class="form-check-label" for="backupTemplates">
+                                            Message Templates
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="backupCampaigns" checked>
+                                        <label class="form-check-label" for="backupCampaigns">
+                                            Campaigns
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="backupSettings" checked>
+                                        <label class="form-check-label" for="backupSettings">
+                                            Settings
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="backupProfiles" checked>
+                                        <label class="form-check-label" for="backupProfiles">
+                                            Profiles
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-primary" onclick="createBackup()">
+                                        <i class="fas fa-download"></i> Create Backup
+                                    </button>
+                                    <button class="btn btn-outline-secondary" onclick="showRestoreModal()">
+                                        <i class="fas fa-upload"></i> Restore
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-history text-warning"></i> Backup History
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="backupHistory">
+                                    <!-- Backup history will be loaded here -->
+                                </div>
+                                <div id="backupHistoryEmpty" class="text-center py-3">
+                                    <i class="fas fa-history fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted small mb-0">No backup history</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Logs Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-clipboard-list text-warning"></i> System Logs Management
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-warning" onclick="showSystemLogs()">
+                                        <i class="fas fa-clipboard-list"></i> View All Logs
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="exportSystemLogs()">
+                                        <i class="fas fa-download"></i> Export Logs
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="clearSystemLogs()">
+                                        <i class="fas fa-trash"></i> Clear Logs
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h4 class="text-danger mb-0" id="errorLogsCount">0</h4>
+                                            <small class="text-muted">Error Logs</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h4 class="text-warning mb-0" id="warningLogsCount">0</h4>
+                                            <small class="text-muted">Warning Logs</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h4 class="text-info mb-0" id="infoLogsCount">0</h4>
+                                            <small class="text-muted">Info Logs</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h4 class="text-success mb-0" id="successLogsCount">0</h4>
+                                            <small class="text-muted">Success Logs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <h6><i class="fas fa-info-circle"></i> Log Management Tips</h6>
+                                        <ul class="mb-0">
+                                            <li>Use "View All Logs" to see detailed system logs</li>
+                                            <li>Export logs for backup and analysis</li>
+                                            <li>Clear logs periodically to free up space</li>
+                                            <li>Monitor error logs for system issues</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Settings specific JavaScript
+    var socket = io();
+    var currentSettings = {};
+
+    // Initialize settings page
+    document.addEventListener('DOMContentLoaded', function() {
+        loadSettings();
+        loadLogsStatistics();
+        setupSocketListeners();
+        
+        // Add form submit handler
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveSettings();
+        });
+    });
+
+    function loadSettings() {
+        enhancedFetch('/api/profiles/settings')
+            .then(settings => {
+                currentSettings = settings;
+                displaySettings(settings);
+            })
+            .catch(error => {
+                showError('Failed to load settings', 'Settings Error', 'error');
+            });
+    }
+
+    function displaySettings(settings) {
+        // Update active manager field
+        document.getElementById('activeManager').value = settings.active_manager || 'No Active Profile';
+        
+        // Update form fields
+        document.getElementById('min_wait').value = settings.min_wait || 8;
+        document.getElementById('max_wait').value = settings.max_wait || 12;
+        document.getElementById('break_after').value = settings.break_after || 40;
+        document.getElementById('break_random').value = settings.break_random || 10;
+        document.getElementById('break_min').value = settings.break_min || 3;
+        document.getElementById('break_max').value = settings.break_max || 5;
+        document.getElementById('max_hourly').value = settings.max_hourly || 100;
+        document.getElementById('max_daily').value = settings.max_daily || 500;
+    }
+
+    function refreshActiveManager() {
+        enhancedFetch('/api/profiles/settings')
+            .then(settings => {
+                document.getElementById('activeManager').value = settings.active_manager || 'No Active Profile';
+                showError('Active manager refreshed', 'Info', 'info');
+            })
+            .catch(error => {
+                showError('Failed to refresh active manager', 'Error', 'error');
+            });
+    }
+
+    function showSystemLogs() {
+        // Open detailed logs modal or redirect to logs page
+        enhancedFetch('/api/profiles/logs/detailed?page=1&per_page=50')
+            .then(data => {
+                if (data.logs) {
+                    let logsHtml = '<div class="logs-container" style="max-height: 400px; overflow-y: auto;">';
+                    logsHtml += '<table class="table table-sm table-striped">';
+                    logsHtml += '<thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead><tbody>';
+                    
+                    data.logs.forEach(log => {
+                        const levelClass = log.level === 'error' ? 'text-danger' : 
+                                         log.level === 'warning' ? 'text-warning' : 
+                                         log.level === 'success' ? 'text-success' : 'text-info';
+                        const time = new Date(log.timestamp).toLocaleString();
+                        logsHtml += `<tr>
+                            <td style="white-space: nowrap;">${time}</td>
+                            <td><span class="badge bg-secondary ${levelClass}">${log.level}</span></td>
+                            <td>${log.message}</td>
+                        </tr>`;
+                    });
+                    
+                    logsHtml += '</tbody></table></div>';
+                    
+                    // Create a simple modal to show logs
+                    const modalHtml = `
+                        <div class="modal fade" id="logsModal" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">System Logs</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">${logsHtml}</div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Remove existing modal if any
+                    const existingModal = document.getElementById('logsModal');
+                    if (existingModal) {
+                        existingModal.remove();
+                    }
+                    
+                    // Add modal to body
+                    document.body.insertAdjacentHTML('beforeend', modalHtml);
+                    
+                    // Show modal
+                    const modal = new bootstrap.Modal(document.getElementById('logsModal'));
+                    modal.show();
+                    
+                    showError('System logs loaded', 'Info', 'info');
+                } else {
+                    showError('No logs found', 'Info', 'info');
+                }
+            })
+            .catch(error => {
+                showError('Failed to load logs', 'Error', 'error');
+            });
+    }
+
+    function loadLogsStatistics() {
+        enhancedFetch('/api/profiles/logs/detailed?page=1&per_page=1')
+            .then(data => {
+                const stats = data.stats || {};
+                document.getElementById('errorLogsCount').textContent = stats.error_count || 0;
+                document.getElementById('warningLogsCount').textContent = stats.warning_count || 0;
+                document.getElementById('infoLogsCount').textContent = stats.info_count || 0;
+                document.getElementById('successLogsCount').textContent = stats.success_count || 0;
+            })
+            .catch(error => {
+                console.error('Failed to load logs statistics:', error);
+            });
+    }
+
+    function saveSettings() {
+        const settings = {
+            min_wait: parseInt(document.getElementById('min_wait').value),
+            max_wait: parseInt(document.getElementById('max_wait').value),
+            break_after: parseInt(document.getElementById('break_after').value),
+            break_random: parseInt(document.getElementById('break_random').value),
+            break_min: parseInt(document.getElementById('break_min').value),
+            break_max: parseInt(document.getElementById('break_max').value),
+            max_hourly: parseInt(document.getElementById('max_hourly').value),
+            max_daily: parseInt(document.getElementById('max_daily').value)
+        };
+        
+        enhancedFetch('/api/profiles/settings', {
+            method: 'POST',
+            body: JSON.stringify(settings)
+        })
+        .then(data => {
+            if (data.success) {
+                showError('Settings saved successfully', 'Success', 'success');
+                loadSettings(); // Reload settings to get updated active manager
+            } else {
+                showError(data.error || 'Failed to save settings', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to save settings', 'Network Error', 'error');
+        });
+    }
+
+    // Settings functions
+    function resetToDefaults() {
+        if (!confirm('Are you sure you want to reset all settings to defaults?')) return;
+        
+        enhancedFetch('/api/profiles/settings/reset', { method: 'POST' })
+            .then(data => {
+                if (data.success) {
+                    showError('Settings reset to defaults', 'Success', 'success');
+                    loadSettings();
+                } else {
+                    showError(data.error || 'Failed to reset settings', 'Error', 'error');
+                }
+            })
+            .catch(error => {
+                showError('Failed to reset settings', 'Network Error', 'error');
+            });
+    }
+
+
+
+
+
+    function createBackup() {
+        enhancedFetch('/api/profiles/system/backup/create', { method: 'POST' })
+        .then(data => {
+            if (data.success) {
+                showError(`Backup created successfully: ${data.filename}`, 'Success', 'success');
+                // Create downloadable link
+                const blob = new Blob([JSON.stringify(data.backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else {
+                showError(data.error || 'Failed to create backup', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to create backup', 'Network Error', 'error');
+        });
+    }
+
+    function downloadBackup(backup) {
+        // Create a downloadable backup file
+        const backupData = {
+            backup_id: backup.backup_id,
+            timestamp: backup.timestamp,
+            data: backup
+        };
+        
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_${backup.backup_id}.json`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        input.onchange = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const backupData = JSON.parse(e.target.result);
+                        
+                        if (!confirm('Are you sure you want to restore from this backup? This will overwrite current settings.')) {
+                            return;
+                        }
+                        
+                        enhancedFetch('/api/profiles/system/backup/restore', {
+                            method: 'POST',
+                            body: JSON.stringify({ backup: backupData })
+                        })
+                        .then(data => {
+                            if (data.success) {
+                                showError('System restored successfully from backup', 'Success', 'success');
+                                setTimeout(() => location.reload(), 2000);
+                            } else {
+                                showError(data.error || 'Failed to restore backup', 'Error', 'error');
+                            }
+                        })
+                        .catch(error => {
+                            showError('Failed to restore backup', 'Network Error', 'error');
+                        });
+                    } catch (error) {
+                        showError('Invalid backup file format', 'Error', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        };
+        input.click();
+    }
+
+    // System Logs Management
+    let logsRefreshInterval;
+
+    function exportLogs() {
+        const format = prompt('Export format (json/csv/txt):', 'json');
+        if (!format || !['json', 'csv', 'txt'].includes(format.toLowerCase())) {
+            showError('Invalid format. Use json, csv, or txt', 'Error', 'error');
+            return;
+        }
+
+        enhancedFetch('/api/profiles/logs/export', {
+            method: 'POST',
+            body: JSON.stringify({ 
+                format: format.toLowerCase(),
+                level: '',
+                days: 7
+            })
+        })
+        .then(data => {
+            if (data.success) {
+                // Create downloadable link
+                const blob = new Blob([data.data], { 
+                    type: format === 'json' ? 'application/json' : 'text/plain'
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showError(`Logs exported successfully: ${data.filename}`, 'Success', 'success');
+            } else {
+                showError(data.error || 'Failed to export logs', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to export logs', 'Network Error', 'error');
+        });
+    }
+
+    function clearLogs() {
+        if (!confirm('Are you sure you want to clear all system logs? This action cannot be undone.')) {
+            return;
+        }
+
+        enhancedFetch('/api/profiles/logs/clear', {
+            method: 'POST',
+            body: JSON.stringify({ level: '', days: 0 })
+        })
+        .then(data => {
+            if (data.success) {
+                showError(data.message || 'Logs cleared successfully', 'Success', 'success');
+                loadLogsStatistics(); // Refresh stats
+            } else {
+                showError(data.error || 'Failed to clear logs', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to clear logs', 'Network Error', 'error');
+        });
+    }
+
+    function viewAllLogs() {
+        // Open detailed logs modal or redirect to logs page
+        enhancedFetch('/api/profiles/logs/detailed?page=1&per_page=50')
+            .then(data => {
+                if (data.logs) {
+                    let logsHtml = '<div class="logs-container" style="max-height: 400px; overflow-y: auto;">';
+                    logsHtml += '<table class="table table-sm table-striped">';
+                    logsHtml += '<thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead><tbody>';
+                    
+                    data.logs.forEach(log => {
+                        const levelClass = log.level === 'error' ? 'text-danger' : 
+                                         log.level === 'warning' ? 'text-warning' : 
+                                         log.level === 'success' ? 'text-success' : 'text-info';
+                        const time = new Date(log.timestamp).toLocaleString();
+                        logsHtml += `<tr>
+                            <td style="white-space: nowrap;">${time}</td>
+                            <td><span class="badge bg-secondary ${levelClass}">${log.level}</span></td>
+                            <td>${log.message}</td>
+                        </tr>`;
+                    });
+                    
+                    logsHtml += '</tbody></table></div>';
+                    
+                    // Create a simple modal to show logs
+                    const modalHtml = `
+                        <div class="modal fade" id="logsModal" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">System Logs</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">${logsHtml}</div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Remove existing modal if any
+                    const existingModal = document.getElementById('logsModal');
+                    if (existingModal) {
+                        existingModal.remove();
+                    }
+                    
+                    // Add modal to body
+                    document.body.insertAdjacentHTML('beforeend', modalHtml);
+                    
+                    // Show modal
+                    const modal = new bootstrap.Modal(document.getElementById('logsModal'));
+                    modal.show();
+                    
+                    showError('System logs loaded', 'Info', 'info');
+                } else {
+                    showError('No logs found', 'Info', 'info');
+                }
+            })
+            .catch(error => {
+                showError('Failed to load logs', 'Error', 'error');
+            });
+    }
+
+
+
+    function clearSystemLogs() {
+        if (!confirm('Are you sure you want to clear all system logs? This action cannot be undone.')) {
+            return;
+        }
+        
+        enhancedFetch('/api/profiles/logs/clear', {
+            method: 'POST',
+            body: JSON.stringify({ level: '', days: 0 })
+        })
+        .then(data => {
+            if (data.success) {
+                showError(data.message || 'System logs cleared successfully', 'Success', 'success');
+                loadLogsStatistics(); // Refresh statistics
+            } else {
+                showError(data.error || 'Failed to clear logs', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to clear logs', 'Network Error', 'error');
+        });
+    }
+
+    function exportSystemLogs() {
+        const format = prompt('Export format (json/csv/txt):', 'json');
+        if (!format || !['json', 'csv', 'txt'].includes(format.toLowerCase())) {
+            showError('Invalid format. Use json, csv, or txt', 'Error', 'error');
+            return;
+        }
+
+        enhancedFetch('/api/profiles/logs/export', {
+            method: 'POST',
+            body: JSON.stringify({ 
+                format: format.toLowerCase(),
+                level: '',
+                days: 7
+            })
+        })
+        .then(data => {
+            if (data.success) {
+                // Create downloadable link
+                const blob = new Blob([data.data], { 
+                    type: format === 'json' ? 'application/json' : 'text/plain'
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showError(`System logs exported successfully: ${data.filename}`, 'Success', 'success');
+            } else {
+                showError(data.error || 'Failed to export logs', 'Error', 'error');
+            }
+        })
+        .catch(error => {
+            showError('Failed to export logs', 'Network Error', 'error');
+        });
+    }
+
+    function showRestoreModal() {
+        restoreBackup();
+    }
+
+    function showConnectionDetails() {
+        const modal = new bootstrap.Modal(document.getElementById('connectionDetailsModal'));
+        modal.show();
+        loadConnectionDetails();
+    }
+</script>
+{% endblock %}

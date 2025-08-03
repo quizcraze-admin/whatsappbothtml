@@ -1,0 +1,1809 @@
+{% extends "base.html" %}
+
+{% block title %}Messages - WhatsApp Bot Dashboard{% endblock %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="p-3">
+                    <h4 class="text-white mb-4">
+                        <i class="fab fa-whatsapp"></i> WhatsApp Bot
+                    </h4>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a class="nav-link" href="/campaigns">
+                            <i class="fas fa-paper-plane"></i> Campaigns
+                        </a>
+                        <a class="nav-link active" href="/messages">
+                            <i class="fas fa-comments"></i> Messages
+                        </a>
+                        <a class="nav-link" href="/profiles">
+                            <i class="fas fa-users"></i> Profiles
+                        </a>
+                        <a class="nav-link" href="/numbers">
+                            <i class="fas fa-phone"></i> Numbers
+                        </a>
+                        <a class="nav-link" href="/analytics">
+                            <i class="fas fa-chart-bar"></i> Analytics
+                        </a>
+                        <a class="nav-link" href="/settings">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                    </nav>
+                </div>
+            </div>
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 content-wrapper">
+                <nav class="navbar navbar-expand-lg navbar-light mb-4">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">
+                            <i class="fas fa-inbox text-primary"></i> Incoming Messages
+                        </span>
+                        <div class="navbar-nav ms-auto">
+                            <div class="d-flex align-items-center">
+                                <div class="connection-status">
+                                    <span class="badge bg-secondary" id="connectionStatus">Disconnected</span>
+                                    <small class="text-muted" id="connectionInfo">0 active profiles</small>
+                                </div>
+                                <button class="btn btn-info btn-sm" onclick="showConnectionDetails()">
+                                    <i class="fas fa-info-circle"></i> Connection Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+                <div class="container-fluid">
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-title">Total Messages</h6>
+                                            <h3 id="total-messages">0</h3>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-inbox fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-title">Unread</h6>
+                                            <h3 id="unread-messages">0</h3>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-envelope fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-title">AI Processed</h6>
+                                            <h3 id="ai-processed">0</h3>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-robot fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-title">Auto Replied</h6>
+                                            <h3 id="auto-replied">0</h3>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-reply-all fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Control Panel -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-robot text-primary"></i> AI Automatic Answers
+                                    </h6>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge" id="aiStatusBadge">Checking...</span>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="refreshAIStatus()">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="aiAutoResponseToggle" onchange="toggleAIResponse()">
+                                                <label class="form-check-label" for="aiAutoResponseToggle">
+                                                    Automatic AI Responses
+                                                </label>
+                                            </div>
+                                            <small class="text-muted">Send automatic AI responses to incoming messages</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="ai-stats d-flex justify-content-end">
+                                                <div class="text-center me-3">
+                                                    <div class="fw-bold text-primary" id="todayResponses">0</div>
+                                                    <small class="text-muted">Today</small>
+                                                </div>
+                                                <div class="text-center me-3">
+                                                    <div class="fw-bold text-info" id="queueSize">0</div>
+                                                    <small class="text-muted">Queue</small>
+                                                </div>
+                                                <div class="text-center">
+                                                    <div class="fw-bold text-success" id="totalChats">0</div>
+                                                    <small class="text-muted">Chats</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- AI Settings Row -->
+                                    <div class="row mt-3" id="aiSettingsRow" style="display: none;">
+                                        <div class="col-md-3">
+                                            <label class="form-label small">Response Delay (seconds)</label>
+                                            <input type="number" class="form-control form-control-sm" id="aiResponseDelay" min="1" max="60" value="5">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small">Daily Chat Limit</label>
+                                            <input type="number" class="form-control form-control-sm" id="aiMaxResponses" min="1" max="50" value="10">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small">AI Provider</label>
+                                            <select class="form-control form-control-sm" id="aiProvider">
+                                                <option value="openai">OpenAI GPT</option>
+                                                <option value="anthropic">Claude (Anthropic)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 d-flex align-items-end">
+                                            <button class="btn btn-sm btn-success w-100" onclick="saveAISettings()">
+                                                <i class="fas fa-save"></i> Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Test AI Response -->
+                                    <div class="row mt-3">
+                                        <div class="col-md-8">
+                                            <input type="text" class="form-control form-control-sm" id="testMessage" placeholder="Write a message for AI response test...">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button class="btn btn-sm btn-outline-info w-100" onclick="testAIResponse()">
+                                                <i class="fas fa-flask"></i> AI Test
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2" id="testResult" style="display: none;">
+                                        <div class="alert alert-info small mb-0">
+                                            <strong>AI Response:</strong> <span id="testResponseText"></span>
+                                        </div>
+                                    </div>  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Messages Module -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-comments"></i> Messages
+                                        <span class="badge bg-primary ms-2" id="messageCount">0</span>
+                                    </h5>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-success" onclick="markAllMessagesAsRead()">
+                                            <i class="fas fa-check-double"></i> Mark All Read
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="exportMessages()">
+                                            <i class="fas fa-download"></i> Export
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Message Filters -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <div class="card border-light">
+                                                <div class="card-body py-2">
+                                                    <div class="row g-2">
+                                                        <div class="col-md-2">
+                                                            <label for="status-filter" class="form-label small mb-1">Status</label>
+                                                            <select class="form-select form-select-sm" id="status-filter" onchange="filterMessages()">
+                                                                <option value="all">All Messages</option>
+                                                                <option value="unread">Unread</option>
+                                                                <option value="read">Read</option>
+                                                                <option value="replied">Replied</option>
+                                                                <option value="auto_replied">Auto Replied</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <label for="phone-filter" class="form-label small mb-1">Phone Number</label>
+                                                            <input type="text" class="form-control form-control-sm" id="phone-filter" placeholder="Search by phone..." onkeyup="filterMessages()">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <label for="profile-filter" class="form-label small mb-1">Profile</label>
+                                                            <select class="form-select form-select-sm" id="profile-filter" onchange="filterMessages()">
+                                                                <option value="">All Profiles</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <label for="sentiment-filter" class="form-label small mb-1">Sentiment</label>
+                                                            <select class="form-select form-select-sm" id="sentiment-filter" onchange="filterMessages()">
+                                                                <option value="">All Sentiments</option>
+                                                                <option value="positive">Positive</option>
+                                                                <option value="negative">Negative</option>
+                                                                <option value="neutral">Neutral</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <label for="priority-filter" class="form-label small mb-1">Priority</label>
+                                                            <select class="form-select form-select-sm" id="priority-filter" onchange="filterMessages()">
+                                                                <option value="">All Priorities</option>
+                                                                <option value="high">High</option>
+                                                                <option value="normal">Normal</option>
+                                                                <option value="low">Low</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <label for="direction-filter" class="form-label small mb-1">Direction</label>
+                                                            <select class="form-select form-select-sm" id="direction-filter" onchange="filterMessages()">
+                                                                <option value="all">All Messages</option>
+                                                                <option value="incoming">📥 Incoming</option>
+                                                                <option value="outgoing">📤 Outgoing</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-2">
+                                                        <div class="col-12">
+                                                            <button class="btn btn-outline-secondary btn-sm" onclick="clearFilters()">
+                                                                <i class="fas fa-times me-1"></i>Clear Filters
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Messages Table -->
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Customer</th>
+                                                    <th>Message</th>
+                                                    <th>Status</th>
+                                                    <th>Profile</th>
+                                                    <th>AI Analysis</th>
+                                                    <th>Time</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="messages-table-body">
+                                                <tr>
+                                                    <td colspan="7" class="text-center py-4">
+                                                        <div class="text-muted">
+                                                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                                                            <p>No messages found</p>
+                                                            <small>Incoming messages will appear here</small>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <nav aria-label="Messages pagination">
+                                <ul class="pagination justify-content-center" id="pagination">
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-reply text-primary"></i> Reply to Message
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Original Message</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p id="originalMessage">Loading...</p>
+                                <small class="text-muted" id="originalTime">Loading...</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>AI Analysis</h6>
+                        <div class="card border-info">
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <strong>Sentiment:</strong> 
+                                    <span class="badge bg-success" id="messageSentiment">Positive</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Intent:</strong> 
+                                    <span id="messageIntent">Question</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Priority:</strong> 
+                                    <span class="badge bg-warning" id="messagePriority">Normal</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Suggested Response:</strong>
+                                    <p class="text-muted small" id="suggestedResponse">AI will suggest a response...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <label for="replyMessage" class="form-label">Your Reply</label>
+                        <textarea class="form-control" id="replyMessage" rows="4" placeholder="Type your reply..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" onclick="useAISuggestion()">
+                    <i class="fas fa-robot"></i> Use AI Suggestion
+                </button>
+                <button type="button" class="btn btn-primary" onclick="sendReply()">
+                    <i class="fas fa-paper-plane"></i> Send Reply
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Processing Modal -->
+<div class="modal fade" id="aiProcessingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-robot text-info"></i> AI Processing Settings
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Processing Options</h6>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="enableSentiment" checked>
+                            <label class="form-check-label" for="enableSentiment">
+                                Enable Sentiment Analysis
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="enableIntent" checked>
+                            <label class="form-check-label" for="enableIntent">
+                                Enable Intent Recognition
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="enablePriority" checked>
+                            <label class="form-check-label" for="enablePriority">
+                                Enable Priority Detection
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="enableAutoReply">
+                            <label class="form-check-label" for="enableAutoReply">
+                                Enable AI Auto-Reply
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>AI Model Settings</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Model Type</label>
+                            <select class="form-select" id="aiModel">
+                                <option value="gpt-3.5">GPT-3.5 Turbo</option>
+                                <option value="gpt-4">GPT-4</option>
+                                <option value="claude">Claude</option>
+                                <option value="local">Local Model</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Response Style</label>
+                            <select class="form-select" id="responseStyle">
+                                <option value="professional">Professional</option>
+                                <option value="friendly">Friendly</option>
+                                <option value="casual">Casual</option>
+                                <option value="formal">Formal</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Processing Delay (ms)</label>
+                            <input type="number" class="form-control" id="processingDelay" value="1000" min="0" max="10000">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveAISettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Auto Reply Settings Modal -->
+<div class="modal fade" id="autoReplySettingsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-cog text-warning"></i> Auto Reply Settings
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Auto Reply Rules</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Enable Auto Reply</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableAutoReplySwitch">
+                                <label class="form-check-label" for="enableAutoReplySwitch">
+                                    Automatically reply to incoming messages
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reply Delay (seconds)</label>
+                            <input type="number" class="form-control" id="replyDelay" value="5" min="0" max="60">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Max Auto Replies per Customer</label>
+                            <input type="number" class="form-control" id="maxAutoReplies" value="3" min="1" max="10">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Reply Templates</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Welcome Message</label>
+                            <textarea class="form-control" id="welcomeMessage" rows="3" placeholder="Hi! Thanks for contacting us..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Busy Message</label>
+                            <textarea class="form-control" id="busyMessage" rows="3" placeholder="We're currently busy..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Out of Hours Message</label>
+                            <textarea class="form-control" id="outOfHoursMessage" rows="3" placeholder="We're currently closed..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveAutoReplySettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let messages = [];
+    let currentPage = 1;
+    const messagesPerPage = 20;
+    let socket = null;
+
+    // API Base URLs
+    const API_BASE_URL = 'http://localhost:5001';
+    const WHATSAPP_API_URL = 'http://localhost:3000';
+
+    // Initialize messages page
+    document.addEventListener('DOMContentLoaded', function() {
+        loadMessages();
+        loadProfiles();
+        setupSocketListeners();
+        updateConnectionStatus(); // Initial connection status update
+        startRealTimeUpdates(); // Start real-time updates
+        startRealTimeMessagePolling(); // Start real-time message polling
+    });
+
+    function loadMessages() {
+        // Try to get all messages (both incoming and outgoing) from our API
+        fetch(`${API_BASE_URL}/api/messages/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && Array.isArray(data)) {
+                    messages = data;
+                } else {
+                    messages = [];
+                }
+                updateMessageStats();
+                displayMessages();
+                updateLastMessageTime();
+            })
+            .catch(error => {
+                console.error('Failed to load messages:', error);
+                messages = [];
+                updateMessageStats();
+                displayMessages();
+                updateLastMessageTime();
+                
+                // Show info message instead of error
+                console.log('Using demo data - API not available');
+            });
+    }
+
+    // Real-time message polling with smart optimization
+    let pollingInterval = 5000; // Start with 5 seconds
+    let lastMessageCount = 0;
+    let consecutiveEmptyPolls = 0;
+    
+    function startRealTimeMessagePolling() {
+        // Initial poll
+        pollForNewMessages();
+        
+        // Start smart polling with dynamic interval
+        function startPolling() {
+            setTimeout(() => {
+                pollForNewMessages();
+                startPolling(); // Schedule next poll
+            }, pollingInterval);
+        }
+        
+        startPolling();
+    }
+
+    function pollForNewMessages() {
+        // Get the current session ID from the profile filter
+        const profileFilter = document.getElementById('profile-filter');
+        const sessionId = profileFilter.value;
+        
+        // Always try to get all messages (both incoming and outgoing) for real-time updates
+        fetch(`${API_BASE_URL}/api/messages/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && Array.isArray(data)) {
+                    console.log(`Polling: Found ${data.length} total messages (interval: ${pollingInterval}ms)`);
+                    
+                    // Smart polling optimization
+                    if (data.length === lastMessageCount) {
+                        consecutiveEmptyPolls++;
+                        // If no new messages for 3 consecutive polls, increase interval
+                        if (consecutiveEmptyPolls >= 3 && pollingInterval < 30000) {
+                            pollingInterval = Math.min(pollingInterval * 1.5, 30000);
+                            console.log(`No new messages, increasing polling interval to ${pollingInterval}ms`);
+                        }
+                    } else {
+                        consecutiveEmptyPolls = 0;
+                        // If new messages found, decrease interval for faster updates
+                        if (pollingInterval > 5000) {
+                            pollingInterval = Math.max(pollingInterval * 0.8, 5000);
+                            console.log(`New messages found, decreasing polling interval to ${pollingInterval}ms`);
+                        }
+                    }
+                    lastMessageCount = data.length;
+                    
+                    // Check for new messages by comparing IDs
+                    const newMessages = data.filter(newMsg => 
+                        !messages.some(existingMsg => existingMsg.id === newMsg.id)
+                    );
+                    
+                    if (newMessages.length > 0) {
+                        console.log(`Found ${newMessages.length} new messages:`, newMessages);
+                        
+                        // Add new messages to the beginning
+                        messages.unshift(...newMessages);
+                        updateMessageStats();
+                        displayMessages();
+                        updateLastMessageTime();
+                        
+                        // Show notification for new messages
+                        newMessages.forEach(msg => {
+                            showNotification(`New message from ${msg.display_phone}: ${msg.message.substring(0, 30)}...`, 'info');
+                        });
+                    }
+                }
+            })
+            .catch(error => {
+                console.log('Polling failed - API not available:', error);
+            });
+    }
+
+    function updateMessageStats() {
+        // Real-time data ile istatistikleri güncelle
+        fetch('/api/ai/statistics')
+            .then(response => response.json())
+            .then(data => {
+                const total = messages.length;
+                const unread = messages.filter(m => m.status === 'unread' && m.direction === 'incoming').length;
+                
+                // AI istatistikleri real-time data'dan al
+                const aiProcessed = data.today_responses || 0;
+                const autoReplied = data.today_responses || 0;
+
+                document.getElementById('total-messages').textContent = total;
+                document.getElementById('unread-messages').textContent = unread;
+                document.getElementById('ai-processed').textContent = aiProcessed;
+                document.getElementById('auto-replied').textContent = autoReplied;
+                document.getElementById('messageCount').textContent = total;
+            })
+            .catch(error => {
+                console.error('Failed to fetch AI statistics:', error);
+                // Fallback: Mock data kullan
+                const total = messages.length;
+                const unread = messages.filter(m => m.status === 'unread' && m.direction === 'incoming').length;
+                const aiProcessed = messages.filter(m => m.from_bot === true || m.ai_processed).length;
+                const autoReplied = messages.filter(m => m.from_bot === true).length;
+
+                document.getElementById('total-messages').textContent = total;
+                document.getElementById('unread-messages').textContent = unread;
+                document.getElementById('ai-processed').textContent = aiProcessed;
+                document.getElementById('auto-replied').textContent = autoReplied;
+                document.getElementById('messageCount').textContent = total;
+            });
+    }
+
+    function displayMessages() {
+        const tbody = document.getElementById('messages-table-body');
+        const startIndex = (currentPage - 1) * messagesPerPage;
+        const endIndex = startIndex + messagesPerPage;
+        const pageMessages = messages.slice(startIndex, endIndex);
+
+        if (pageMessages.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        <div class="text-muted">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>No messages found</p>
+                            <small>Incoming messages will appear here</small>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = pageMessages.map(message => `
+            <tr class="${message.status === 'unread' ? 'table-warning' : ''}">
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">${message.display_phone || message.from_phone || 'Unknown'}</div>
+                            <small class="text-muted">${message.from_phone || message.to_phone || 'Unknown'}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="message-content">
+                        <p class="mb-1">${message.message}</p>
+                        <span class="badge bg-light text-dark border" style="font-size: 0.85em;">
+                            ${message.direction === 'outgoing' ? '📤 Outgoing' : '📥 Incoming'}
+                        </span>
+                        ${message.type !== 'text' ? `<br><small class="text-muted">${message.type}</small>` : ''}
+                    </div>
+                </td>
+                <td>
+                    ${message.direction === 'outgoing' ? 
+                        '<span class="text-muted small">Sent by you</span>' : 
+                        `<span class="badge bg-${getStatusColor(message.status)}">${message.status}</span>
+                         ${message.auto_replied ? '<br><small class="text-success">Auto-replied</small>' : ''}`
+                    }
+                </td>
+                <td>
+                    <span class="badge bg-secondary">${message.profile_id || 'Unknown'}</span>
+                </td>
+                <td>
+                    ${message.ai_processed ? `
+                        <div class="ai-analysis">
+                            <div class="mb-1">
+                                <span class="badge bg-${getSentimentColor(message.sentiment)}">${message.sentiment || 'N/A'}</span>
+                            </div>
+                            <div class="mb-1">
+                                <small class="text-muted">${message.intent || 'N/A'}</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-${getPriorityColor(message.priority)}">${message.priority || 'normal'}</span>
+                            </div>
+                        </div>
+                    ` : '<span class="text-muted">Not processed</span>'}
+                </td>
+                <td>
+                    <div class="text-muted">
+                        <div>${formatTime(message.timestamp)}</div>
+                        <small>${formatDate(message.timestamp)}</small>
+                    </div>
+                </td>
+                <td>
+                    ${message.direction === 'outgoing' ? 
+                        '<span class="text-muted small">Sent by you</span>' : 
+                        '<div class="btn-group btn-group-sm">' +
+                            '<button class="btn btn-outline-primary" onclick="replyToMessage(\'' + message.id + '\')" title="Reply">' +
+                                '<i class="fas fa-reply"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-warning" onclick="autoAIReply(\'' + message.id + '\')" title="Auto AI Reply">' +
+                                '<i class="fas fa-robot"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-success" onclick="markAsRead(\'' + message.id + '\')" title="Mark as Read">' +
+                                '<i class="fas fa-check"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-danger" onclick="deleteMessage(\'' + message.id + '\')" title="Delete">' +
+                                '<i class="fas fa-trash"></i>' +
+                            '</button>' +
+                        '</div>'
+                    }
+                </td>
+            </tr>
+        `).join('');
+
+        updatePagination();
+    }
+
+    function getStatusColor(status) {
+        switch(status) {
+            case 'unread': return 'warning';
+            case 'read': return 'success';
+            case 'replied': return 'info';
+            case 'auto_replied': return 'success';
+            default: return 'secondary';
+        }
+    }
+
+    function getSentimentColor(sentiment) {
+        switch(sentiment) {
+            case 'positive': return 'success';
+            case 'negative': return 'danger';
+            case 'neutral': return 'secondary';
+            default: return 'secondary';
+        }
+    }
+
+    function getPriorityColor(priority) {
+        switch(priority) {
+            case 'high': return 'danger';
+            case 'normal': return 'warning';
+            case 'low': return 'success';
+            default: return 'secondary';
+        }
+    }
+
+    function formatTime(timestamp) {
+        return new Date(timestamp).toLocaleTimeString();
+    }
+
+    function formatDate(timestamp) {
+        return new Date(timestamp).toLocaleDateString();
+    }
+
+    function updateLastMessageTime() {
+        // Bu fonksiyon artık gerekli değil çünkü lastMessageTime elementi kaldırıldı
+        // Fonksiyonu boş bırakıyoruz ama çağrıldığında hata vermemesi için
+        return;
+    }
+
+    function setupSocketListeners() {
+        // Initialize Socket.IO connection for real-time updates
+        try {
+            socket = io();
+            
+            socket.on('connect', function() {
+                console.log('Connected to Socket.IO server');
+            });
+            
+            socket.on('disconnect', function() {
+                console.log('Disconnected from Socket.IO server');
+            });
+            
+            socket.on('new_incoming_message', function(message) {
+                messages.unshift(message);
+                updateMessageStats();
+                displayMessages();
+                updateLastMessageTime();
+                showNotification('New message received', 'info');
+            });
+
+            // Listen for WhatsApp API webhook events
+            socket.on('whatsapp_message', function(data) {
+                const { sessionId, messageData } = data;
+                
+                // Create message object from WhatsApp API data
+                const message = {
+                    id: `msg_${Date.now()}_${sessionId}`,
+                    from_phone: messageData.contact?.number || 'unknown',
+                    display_phone: messageData.contact?.formattedName || messageData.contact?.number || 'unknown',
+                    message: messageData.message?.body || '',
+                    type: messageData.message?.type || 'text',
+                    status: 'unread',
+                    timestamp: new Date().toISOString(),
+                    profile_id: sessionId,
+                    ai_processed: false,
+                    auto_replied: false,
+                    sentiment: null,
+                    intent: null,
+                    priority: 'normal',
+                    metadata: {
+                        chat_id: messageData.chat?.id,
+                        message_id: messageData.message?.id,
+                        is_group: messageData.chat?.isGroup || false,
+                        group_name: messageData.chat?.name,
+                        sender_name: messageData.contact?.formattedName,
+                        session_id: sessionId
+                    }
+                };
+                
+                messages.unshift(message);
+                updateMessageStats();
+                displayMessages();
+                updateLastMessageTime();
+                showNotification(`New message from ${message.display_phone}`, 'info');
+            });
+        } catch (error) {
+            console.log('Socket.IO not available - using demo mode');
+        }
+    }
+
+    function startRealTimeUpdates() {
+        // Bu fonksiyon artık gerekli değil çünkü connection status elementleri kaldırıldı
+        // Fonksiyonu boş bırakıyoruz ama çağrıldığında hata vermemesi için
+        return;
+    }
+
+    function updateConnectionStatus() {
+        // Bu fonksiyon artık gerekli değil çünkü connection status elementleri kaldırıldı
+        // Fonksiyonu boş bırakıyoruz ama çağrıldığında hata vermemesi için
+        return;
+    }
+
+    function startConnectionStatusUpdates() {
+        // Bu fonksiyon artık gerekli değil çünkü connection status elementleri kaldırıldı
+        // Fonksiyonu boş bırakıyoruz ama çağrıldığında hata vermemesi için
+        return;
+    }
+
+
+
+    function showAIProcessing() {
+        const modal = new bootstrap.Modal(document.getElementById('aiProcessingModal'));
+        modal.show();
+    }
+
+    function showAutoReplySettings() {
+        const modal = new bootstrap.Modal(document.getElementById('autoReplySettingsModal'));
+        modal.show();
+    }
+
+    function replyToMessage(messageId) {
+        const message = messages.find(m => m.id === messageId);
+        if (!message) return;
+
+        // Store the current message ID and chat ID for reply
+        currentReplyMessageId = messageId;
+        
+        // Construct chat ID from phone number
+        const phone = message.from_phone;
+        if (phone) {
+            currentReplyChatId = phone.includes('@') ? phone : `${phone}@c.us`;
+        } else {
+            currentReplyChatId = null;
+        }
+
+        document.getElementById('originalMessage').textContent = message.message;
+        document.getElementById('originalTime').textContent = formatTime(message.timestamp);
+        document.getElementById('messageSentiment').textContent = message.sentiment || 'Neutral';
+        document.getElementById('messageIntent').textContent = message.intent || 'General';
+        document.getElementById('messagePriority').textContent = message.priority || 'normal';
+        document.getElementById('suggestedResponse').textContent = generateAISuggestion(message);
+        document.getElementById('replyMessage').value = '';
+
+        const modal = new bootstrap.Modal(document.getElementById('replyModal'));
+        modal.show();
+    }
+
+    function generateAISuggestion(message) {
+        // Simulate AI suggestion based on message content
+        const suggestions = [
+            "Thank you for your message. How can I help you today?",
+            "I understand your concern. Let me assist you with that.",
+            "Thanks for reaching out! I'll get back to you shortly.",
+            "I appreciate your message. What specific information do you need?"
+        ];
+        return suggestions[Math.floor(Math.random() * suggestions.length)];
+    }
+
+    function useAISuggestion() {
+        const suggestion = document.getElementById('suggestedResponse').textContent;
+        document.getElementById('replyMessage').value = suggestion;
+    }
+
+    async function sendReply() {
+        const replyText = document.getElementById('replyMessage').value;
+        if (!replyText.trim()) {
+            showError('Please enter a reply message', 'Error', 'error');
+            return;
+        }
+
+        // Get the original message to reply to
+        const originalMessage = document.getElementById('originalMessage').textContent;
+        const messageId = currentReplyMessageId;
+
+        // Get active session ID
+        const sessionId = await getCurrentSessionId();
+        
+        if (!sessionId) {
+            showError('No active WhatsApp session found', 'Error', 'error');
+            return;
+        }
+
+        showLoading('Sending reply...');
+        
+        // Get the chat ID from the current message being replied to
+        const chatId = getCurrentChatId();
+        
+        if (!chatId) {
+            showError('Unable to determine chat ID for reply', 'Error', 'error');
+            hideLoading();
+            return;
+        }
+
+        // Send via Flask proxy to avoid CORS issues
+        fetch(`${API_BASE_URL}/api/messages/send`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                sessionId: sessionId,
+                chatId: chatId,
+                content: replyText
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            hideLoading();
+            
+            if (data.success) {
+                console.log('Message sent via WhatsApp API');
+                
+                // Add the sent message to our list
+                const sentMessage = {
+                    id: `msg_${Date.now()}_sent`,
+                    from_phone: 'Me',
+                    display_phone: 'Me',
+                    message: replyText,
+                    type: 'text',
+                    status: 'sent',
+                    timestamp: new Date().toISOString(),
+                    profile_id: sessionId,
+                    ai_processed: false,
+                    auto_replied: false,
+                    sentiment: null,
+                    intent: null,
+                    priority: 'normal'
+                };
+                
+                messages.unshift(sentMessage);
+                displayMessages();
+                updateMessageStats();
+                
+                showError('Reply sent successfully', 'Success', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('replyModal')).hide();
+            } else {
+                throw new Error(data.error || 'Failed to send message');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            console.error('Error sending message:', error);
+            showError('Failed to send reply: ' + error.message, 'Error', 'error');
+        });
+    }
+
+    function getCurrentSessionId() {
+        // Try to get the current session from the profile filter first
+        const profileFilter = document.getElementById('profile-filter');
+        if (profileFilter && profileFilter.value) {
+            return Promise.resolve(profileFilter.value);
+        }
+        
+        // If no profile filter, try to get the first connected profile
+        // This is a fallback to get any active session
+        return new Promise((resolve) => {
+            fetch(`${API_BASE_URL}/api/profiles/`)
+                .then(response => response.json())
+                .then(profiles => {
+                    const connectedProfile = profiles.find(p => p.status === 'connected');
+                    if (connectedProfile && connectedProfile.session_id) {
+                        resolve(connectedProfile.session_id);
+                    } else {
+                        resolve(null);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching profiles:', error);
+                    resolve(null);
+                });
+        });
+    }
+
+    function getCurrentChatId() {
+        // Get the chat ID from the current message being replied to
+        if (currentReplyChatId) {
+            return currentReplyChatId;
+        }
+        
+        // If no stored chat ID, try to construct it from the message
+        const message = messages.find(m => m.id === currentReplyMessageId);
+        if (message && message.from_phone) {
+            // Format phone number for WhatsApp (add @c.us suffix if not present)
+            const phone = message.from_phone;
+            if (!phone.includes('@')) {
+                return `${phone}@c.us`;
+            }
+            return phone;
+        }
+        
+        return null;
+    }
+
+    let currentReplyMessageId = null;
+    let currentReplyChatId = null;
+
+    function markAsRead(messageId) {
+        const message = messages.find(m => m.id === messageId);
+        if (!message) return;
+        
+        // Don't mark outgoing messages as read (we sent them ourselves)
+        if (message.direction === 'outgoing') {
+            showError('Cannot mark outgoing messages as read', 'Info', 'info');
+            return;
+        }
+        
+        // Update message status locally
+        message.status = 'read';
+        displayMessages();
+        updateMessageStats();
+        
+        // Try to update on server if available
+        fetch(`${API_BASE_URL}/api/messages/${messageId}/mark-read`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Message marked as read on server');
+            }
+        })
+        .catch(error => {
+            console.log('Server not available - using local update');
+        });
+    }
+
+    function markAllMessagesAsRead() {
+        if (!confirm('Are you sure you want to mark all messages as read?')) return;
+
+        showLoading('Marking all messages as read...');
+        
+        // Only mark incoming messages as read
+        let updatedCount = 0;
+        messages.forEach(message => {
+            if (message.status === 'unread' && message.direction === 'incoming') {
+                message.status = 'read';
+                updatedCount++;
+            }
+        });
+        
+        displayMessages();
+        updateMessageStats();
+        hideLoading();
+        
+        // Try to update on server if available
+        fetch(`${API_BASE_URL}/api/messages/mark-all-read`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('All messages marked as read on server');
+                showError(`Marked ${updatedCount} messages as read`, 'Success', 'success');
+            }
+        })
+        .catch(error => {
+            console.log('Server not available - using local update');
+            showError(`Marked ${updatedCount} messages as read`, 'Success', 'success');
+        });
+    }
+
+    function deleteMessage(messageId) {
+        if (!confirm('Are you sure you want to delete this message?')) return;
+
+        // Remove message locally
+        messages = messages.filter(m => m.id !== messageId);
+        displayMessages();
+        updateMessageStats();
+        showError('Message deleted successfully', 'Success', 'success');
+        
+        // Try to delete on server if available
+        fetch(`${API_BASE_URL}/api/messages/${messageId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Message deleted on server');
+            }
+        })
+        .catch(error => {
+            console.log('Server not available - using local delete');
+        });
+    }
+
+    function exportMessages() {
+        const csvContent = generateCSV(messages);
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `messages_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    function generateCSV(messages) {
+        const headers = ['Phone', 'Message', 'Status', 'Profile', 'Sentiment', 'Intent', 'Priority', 'Timestamp'];
+        const rows = messages.map(m => [
+            m.display_phone,
+            m.message,
+            m.status,
+            m.profile_id,
+            m.sentiment || 'N/A',
+            m.intent || 'N/A',
+            m.priority || 'normal',
+            m.timestamp
+        ]);
+        return [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    }
+
+    function filterMessages() {
+        const statusFilter = document.getElementById('status-filter').value;
+        const phoneFilter = document.getElementById('phone-filter').value.toLowerCase();
+        const profileFilter = document.getElementById('profile-filter').value;
+        const sentimentFilter = document.getElementById('sentiment-filter').value;
+        const priorityFilter = document.getElementById('priority-filter').value;
+        const directionFilter = document.getElementById('direction-filter').value;
+
+        const filteredMessages = messages.filter(message => {
+            const matchesStatus = !statusFilter || message.status === statusFilter;
+            const matchesPhone = !phoneFilter || (message.display_phone && message.display_phone.toLowerCase().includes(phoneFilter)) || (message.from_phone && message.from_phone.toLowerCase().includes(phoneFilter));
+            const matchesProfile = !profileFilter || message.profile_id === profileFilter;
+            const matchesSentiment = !sentimentFilter || message.sentiment === sentimentFilter;
+            const matchesPriority = !priorityFilter || message.priority === priorityFilter;
+            const matchesDirection = !directionFilter || directionFilter === 'all' || message.direction === directionFilter;
+
+            return matchesStatus && matchesPhone && matchesProfile && matchesSentiment && matchesPriority && matchesDirection;
+        });
+
+        displayFilteredMessages(filteredMessages);
+    }
+
+    function displayFilteredMessages(filteredMessages) {
+        const tbody = document.getElementById('messages-table-body');
+        
+        if (filteredMessages.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        <div class="text-muted">
+                            <i class="fas fa-search fa-3x mb-3"></i>
+                            <p>No messages match your filters</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = filteredMessages.map(message => `
+            <tr class="${message.status === 'unread' ? 'table-warning' : ''}">
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">${message.display_phone || message.from_phone || 'Unknown'}</div>
+                            <small class="text-muted">${message.from_phone || message.to_phone || 'Unknown'}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="message-content">
+                        <p class="mb-1">${message.message}</p>
+                        <span class="badge bg-light text-dark border" style="font-size: 0.85em;">
+                            ${message.direction === 'outgoing' ? '📤 Outgoing' : '📥 Incoming'}
+                        </span>
+                        ${message.type !== 'text' ? `<br><small class="text-muted">${message.type}</small>` : ''}
+                    </div>
+                </td>
+                <td>
+                    ${message.direction === 'outgoing' ? 
+                        '<span class="text-muted small">Sent by you</span>' : 
+                        `<span class="badge bg-${getStatusColor(message.status)}">${message.status}</span>
+                         ${message.auto_replied ? '<br><small class="text-success">Auto-replied</small>' : ''}`
+                    }
+                </td>
+                <td>
+                    <span class="badge bg-secondary">${message.profile_id || 'Unknown'}</span>
+                </td>
+                <td>
+                    ${message.ai_processed ? `
+                        <div class="ai-analysis">
+                            <div class="mb-1">
+                                <span class="badge bg-${getSentimentColor(message.sentiment)}">${message.sentiment || 'N/A'}</span>
+                            </div>
+                            <div class="mb-1">
+                                <small class="text-muted">${message.intent || 'N/A'}</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-${getPriorityColor(message.priority)}">${message.priority || 'normal'}</span>
+                            </div>
+                        </div>
+                    ` : '<span class="text-muted">Not processed</span>'}
+                </td>
+                <td>
+                    <div class="text-muted">
+                        <div>${formatTime(message.timestamp)}</div>
+                        <small>${formatDate(message.timestamp)}</small>
+                    </div>
+                </td>
+                <td>
+                    ${message.direction === 'outgoing' ? 
+                        '<span class="text-muted small">Sent by you</span>' : 
+                        '<div class="btn-group btn-group-sm">' +
+                            '<button class="btn btn-outline-primary" onclick="replyToMessage(\'' + message.id + '\')" title="Reply">' +
+                                '<i class="fas fa-reply"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-warning" onclick="autoAIReply(\'' + message.id + '\')" title="Auto AI Reply">' +
+                                '<i class="fas fa-robot"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-success" onclick="markAsRead(\'' + message.id + '\')" title="Mark as Read">' +
+                                '<i class="fas fa-check"></i>' +
+                            '</button>' +
+                            '<button class="btn btn-outline-danger" onclick="deleteMessage(\'' + message.id + '\')" title="Delete">' +
+                                '<i class="fas fa-trash"></i>' +
+                            '</button>' +
+                        '</div>'
+                    }
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function clearFilters() {
+        document.getElementById('status-filter').value = 'all';
+        document.getElementById('phone-filter').value = '';
+        document.getElementById('profile-filter').value = '';
+        document.getElementById('sentiment-filter').value = '';
+        document.getElementById('priority-filter').value = '';
+        document.getElementById('direction-filter').value = 'all';
+        displayMessages();
+    }
+
+    function loadProfiles() {
+        const select = document.getElementById('profile-filter');
+        select.innerHTML = '<option value="">All Profiles</option>';
+        
+        // Add demo profiles
+        const demoProfiles = [
+            { id: 'demo_session_1', name: 'Demo Session 1' },
+            { id: 'demo_session_2', name: 'Demo Session 2' },
+            { id: 'test_session_1', name: 'Test Session 1' }
+        ];
+        
+        demoProfiles.forEach(profile => {
+            const option = document.createElement('option');
+            option.value = profile.id;
+            option.textContent = profile.name;
+            select.appendChild(option);
+        });
+        
+        // Try to load real profiles if API is available
+        fetch(`${API_BASE_URL}/api/profiles/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && Array.isArray(data) && data.length > 0) {
+                    // Clear demo profiles and add real ones
+                    select.innerHTML = '<option value="">All Profiles</option>';
+                    data.forEach(profile => {
+                        const option = document.createElement('option');
+                        option.value = profile.id;
+                        option.textContent = profile.name;
+                        select.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.log('Using demo profiles - API not available');
+            });
+    }
+
+    function refreshMessages() {
+        showLoading('Refreshing messages...');
+        loadMessages();
+        setTimeout(() => {
+            hideLoading();
+            showError('Messages refreshed', 'Success', 'success');
+        }, 1000);
+    }
+
+    function updatePagination() {
+        const totalPages = Math.ceil(messages.length / messagesPerPage);
+        const pagination = document.getElementById('pagination');
+        
+        if (totalPages <= 1) {
+            pagination.innerHTML = '';
+            return;
+        }
+
+        let paginationHTML = '';
+        
+        // Previous button
+        paginationHTML += `
+            <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+            </li>
+        `;
+
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                paginationHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `;
+            } else if (i === currentPage - 3 || i === currentPage + 3) {
+                paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+            }
+        }
+
+        // Next button
+        paginationHTML += `
+            <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+            </li>
+        `;
+
+        pagination.innerHTML = paginationHTML;
+    }
+
+    function changePage(page) {
+        const totalPages = Math.ceil(messages.length / messagesPerPage);
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            displayMessages();
+        }
+    }
+
+    // AI Control Panel Functions
+    let aiEnabled = false;
+
+    // AI durumunu yükle
+    function loadAIStatus() {
+        fetch('/api/ai/status')
+            .then(response => response.json())
+            .then(data => {
+                aiEnabled = data.enabled;
+                document.getElementById('aiAutoResponseToggle').checked = aiEnabled;
+                
+                // Badge güncelle
+                const badge = document.getElementById('aiStatusBadge');
+                if (data.enabled) {
+                    badge.className = 'badge bg-success';
+                    badge.textContent = 'Active';
+                } else {
+                    badge.className = 'badge bg-secondary';
+                    badge.textContent = 'Closed';
+                }
+                
+                // İstatistikleri güncelle
+                loadAIStatistics();
+                
+                // Ayarları yükle
+                loadAISettings();
+            })
+            .catch(error => {
+                console.error('AI status error:', error);
+                const badge = document.getElementById('aiStatusBadge');
+                badge.className = 'badge bg-danger';
+                badge.textContent = 'Hata';
+            });
+    }
+
+    // AI istatistiklerini yükle
+    function loadAIStatistics() {
+        fetch('/api/ai/statistics')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('todayResponses').textContent = data.today_responses || 0;
+                document.getElementById('queueSize').textContent = data.queue_size || 0;
+                document.getElementById('totalChats').textContent = data.total_chats || 0;
+            })
+            .catch(error => {
+                console.error('AI statistics error:', error);
+            });
+    }
+
+    // AI ayarlarını yükle
+    function loadAISettings() {
+        fetch('/api/ai/settings')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('aiResponseDelay').value = data.response_delay || 5;
+                document.getElementById('aiMaxResponses').value = data.max_responses_per_chat || 10;
+                document.getElementById('aiProvider').value = data.default_provider || 'openai';
+            })
+            .catch(error => {
+                console.error('AI settings error:', error);
+            });
+    }
+
+    // AI yanıtlarını aç/kapat
+    function toggleAIResponse() {
+        const isEnabled = document.getElementById('aiAutoResponseToggle').checked;
+        
+        const url = isEnabled ? '/api/ai/enable' : '/api/ai/disable';
+        const method = 'POST';
+        
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                aiEnabled = isEnabled;
+                showNotification(data.message, 'success');
+                loadAIStatus(); // Durumu yenile
+            } else {
+                showNotification('Failed to change AI responses', 'error');
+                // Toggle'ı geri al
+                document.getElementById('aiAutoResponseToggle').checked = !isEnabled;
+            }
+        })
+        .catch(error => {
+            console.error('AI toggle error:', error);
+            showNotification('Failed to change AI responses', 'error');
+            // Toggle'ı geri al
+            document.getElementById('aiAutoResponseToggle').checked = !isEnabled;
+        });
+    }
+
+    // AI ayarlarını kaydet
+    function saveAISettings() {
+        const settings = {
+            response_delay: parseInt(document.getElementById('aiResponseDelay').value),
+            max_responses_per_chat: parseInt(document.getElementById('aiMaxResponses').value),
+            default_provider: document.getElementById('aiProvider').value
+        };
+
+        fetch('/api/ai/settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('AI settings saved successfully', 'success');
+            } else {
+                showNotification('Failed to save AI settings', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('AI settings save error:', error);
+            showNotification('Failed to save AI settings', 'error');
+        });
+    }
+
+    // AI yanıt testi
+    function testAIResponse() {
+        const message = document.getElementById('testMessage').value.trim();
+        if (!message) {
+            showNotification('Please enter a test message', 'error');
+            return;
+        }
+
+        const testData = {
+            message: message,
+            context: {
+                profile_name: 'Test Profile'
+            }
+        };
+
+        fetch('/api/ai/test', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(testData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('testResponseText').textContent = data.ai_response;
+                document.getElementById('testResult').style.display = 'block';
+                showNotification('AI test successful', 'success');
+            } else {
+                showNotification('AI test failed', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('AI test error:', error);
+            showNotification('AI test failed', 'error');
+        });
+    }
+
+    // AI durumunu yenile
+    function refreshAIStatus() {
+        loadAIStatus();
+        showNotification('AI status refreshed', 'info');
+    }
+
+    // Sayfa yüklendiğinde AI durumunu yükle
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAIStatus();
+        
+        // Her 30 saniyede bir istatistikleri güncelle
+        setInterval(loadAIStatistics, 30000);
+    });
+
+    // Eski AI ayarları fonksiyonu (geriye uyumluluk için)
+    function saveOldAISettings() {
+        const settings = {
+            enableSentiment: document.getElementById('enableSentiment')?.checked || false,
+            enableIntent: document.getElementById('enableIntent')?.checked || false,
+            enablePriority: document.getElementById('enablePriority')?.checked || false,
+            enableAutoReply: document.getElementById('enableAutoReply')?.checked || false,
+            aiModel: document.getElementById('aiModel')?.value || 'gpt-3.5-turbo',
+            responseStyle: document.getElementById('responseStyle')?.value || 'professional',
+            processingDelay: document.getElementById('processingDelay')?.value || 5
+        };
+
+        // Save settings to localStorage for now
+        localStorage.setItem('aiSettings', JSON.stringify(settings));
+        
+        showNotification('AI settings saved successfully', 'success');
+        const modal = document.getElementById('aiProcessingModal');
+        if (modal) {
+            bootstrap.Modal.getInstance(modal).hide();
+        }
+    }
+
+    function saveAutoReplySettings() {
+        const settings = {
+            enableAutoReply: document.getElementById('enableAutoReplySwitch').checked,
+            replyDelay: document.getElementById('replyDelay').value,
+            maxAutoReplies: document.getElementById('maxAutoReplies').value,
+            welcomeMessage: document.getElementById('welcomeMessage').value,
+            busyMessage: document.getElementById('busyMessage').value,
+            outOfHoursMessage: document.getElementById('outOfHoursMessage').value
+        };
+
+        // Save settings to localStorage for now
+        localStorage.setItem('autoReplySettings', JSON.stringify(settings));
+        
+        showError('Auto reply settings saved successfully', 'Success', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('autoReplySettingsModal')).hide();
+    }
+
+    function autoAIReply(messageId) {
+        const message = messages.find(m => m.id === messageId);
+        if (!message) {
+            showNotification('Message not found', 'error');
+            return;
+        }
+
+        showNotification('Generating AI response...', 'info');
+
+        // AI yanıtı oluştur
+        const testData = {
+            message: message.message,
+            context: {
+                profile_name: message.profile_id || 'Default Profile',
+                from_phone: message.from_phone,
+                message_history: [message.message]
+            }
+        };
+
+        fetch('/api/ai/test', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(testData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.ai_response) {
+                // AI yanıtını otomatik olarak gönder
+                sendAIResponse(message, data.ai_response);
+                showNotification('AI response sent successfully', 'success');
+            } else {
+                showNotification('Failed to generate AI response', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('AI response error:', error);
+            showNotification('Failed to generate AI response', 'error');
+        });
+    }
+
+    function sendAIResponse(originalMessage, aiResponse) {
+        // Mesajı WhatsApp API'ye gönder
+        const sessionId = getCurrentSessionId();
+        const chatId = originalMessage.from_phone;
+        
+        if (!sessionId || !chatId) {
+            showNotification('Unable to send response - missing session or chat ID', 'error');
+            return;
+        }
+
+        // WhatsApp API'ye gönder
+        fetch(`/api/messages/send`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                session_id: sessionId,
+                chat_id: chatId,
+                message: aiResponse,
+                reply_to: originalMessage.id
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mesajı listeye ekle
+                const newMessage = {
+                    id: `ai_msg_${Date.now()}`,
+                    session_id: sessionId,
+                    chat_id: chatId,
+                    content: aiResponse,
+                    direction: 'outgoing',
+                    from_bot: true,
+                    from_phone: 'AI Bot',
+                    to_phone: chatId,
+                    timestamp: new Date().toISOString(),
+                    status: 'sent',
+                    message_type: 'text'
+                };
+                
+                messages.unshift(newMessage);
+                displayMessages();
+                updateStats();
+                
+                showNotification('AI response sent successfully', 'success');
+            } else {
+                showNotification('Failed to send AI response', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Send AI response error:', error);
+            showNotification('Failed to send AI response', 'error');
+        });
+    }
+
+
+    function getCurrentSessionId() {
+        // Aktif session ID'yi al
+        // Bu fonksiyon mevcut session yönetiminden alınabilir
+        return 'test_session_001'; // Demo için sabit değer
+    }
+
+    function showNotification(message, type = 'info') {
+        // Create a simple notification
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 3000);
+    }
+</script>
+{% endblock %} 

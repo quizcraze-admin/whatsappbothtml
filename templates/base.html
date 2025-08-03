@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WhatsApp Bot Dashboard{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS for Loading States and Error Handling -->
+    <style>
+        /* Global Styles */
+        body {
+            background-color: #ffffff;
+            color: #212529;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: #212529 !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .form-control {
+            background-color: #ffffff;
+            border-color: #dee2e6;
+            color: #212529;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #3498db;
+            color: #212529;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .table {
+            color: #212529;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+
+        .table td {
+            border-color: #dee2e6;
+        }
+
+        /* Loading States */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #dee2e6;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .skeleton-loading {
+            background: linear-gradient(90deg, #f8f9fa 25%, #dee2e6 50%, #f8f9fa 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-card {
+            height: 200px;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Error Handling */
+        .error-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .error-modal {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+        }
+
+        .error-modal .modal-header {
+            border-bottom-color: #dee2e6;
+        }
+
+        .error-modal .modal-footer {
+            border-top-color: #dee2e6;
+        }
+
+        /* Standardized Navbar Buttons */
+        .navbar-nav .btn {
+            min-width: 120px;
+            height: 36px;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0 0.25rem;
+        }
+
+        .navbar-nav .btn-sm {
+            min-width: 100px;
+            height: 32px;
+            font-size: 0.8rem;
+        }
+
+        .navbar-nav .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+
+        .navbar-nav .connection-status .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .navbar-nav .connection-status small {
+            font-size: 0.75rem;
+        }
+
+        /* Responsive navbar */
+        @media (max-width: 768px) {
+            .navbar-nav .btn {
+                min-width: 90px;
+                font-size: 0.75rem;
+                margin: 0.125rem;
+            }
+            
+            .navbar-nav .connection-status {
+                margin-right: 0.5rem;
+            }
+        }
+
+
+
+        /* Notification Center */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .notification-item {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+            border-left-color: #3498db;
+        }
+
+        .notification-item.unread {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+
+        .notification-item.success {
+            border-left-color: #27ae60;
+        }
+
+        .notification-item.warning {
+            border-left-color: #f39c12;
+        }
+
+        .notification-item.error {
+            border-left-color: #e74c3c;
+        }
+
+        .notification-item.info {
+            border-left-color: #3498db;
+        }
+
+        /* Global Search */
+        .search-container {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .search-result-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+
+        .search-result-content {
+            flex: 1;
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .search-result-subtitle {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-container {
+                max-width: 200px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f8f9fa;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #dee2e6;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6c757d;
+        }
+
+        /* Navbar Button Standardization */
+        .navbar-nav .btn {
+            font-size: 0.875rem;
+            padding: 0.375rem 0.75rem;
+            margin: 0 0.25rem;
+            min-width: 120px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        
+        .navbar-nav .btn-sm {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            min-width: 100px;
+            height: 28px;
+        }
+        
+        .navbar-nav .connection-status {
+            margin-right: 0.5rem;
+        }
+        
+        .navbar-nav .d-flex.align-items-center {
+            gap: 0.5rem;
+        }
+        
+        /* Ensure consistent button grouping */
+        .navbar-nav .btn-group {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        /* Standard button order: Connection Info, Logs, page-specific buttons */
+        .navbar-nav .btn-info {
+            order: 1;
+        }
+        
+        .navbar-nav .btn-warning {
+            order: 2;
+        }
+        
+        .navbar-nav .btn-primary,
+        .navbar-nav .btn-success,
+        .navbar-nav .btn-outline-primary,
+        .navbar-nav .btn-outline-danger {
+            order: 3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="text-center">
+            <div class="loading-spinner mb-3"></div>
+            <p class="text-white" id="loadingText">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Error Toast Container -->
+    <div id="errorToastContainer" class="error-toast"></div>
+
+
+
+    {% block content %}{% endblock %}
+
+    <!-- Notification Center Modal -->
+    <div class="modal fade" id="notificationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content error-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-bell text-primary"></i> Notification Center
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="markAllAsRead()">
+                            <i class="fas fa-check-double"></i> Mark All Read
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="clearAllNotifications()">
+                            <i class="fas fa-trash"></i> Clear All
+                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="notificationFilter" id="allNotifications" value="all" checked>
+                            <label class="btn btn-outline-primary btn-sm" for="allNotifications">All</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="unreadNotifications" value="unread">
+                            <label class="btn btn-outline-primary btn-sm" for="unreadNotifications">Unread</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="successNotifications" value="success">
+                            <label class="btn btn-outline-success btn-sm" for="successNotifications">Success</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="warningNotifications" value="warning">
+                            <label class="btn btn-outline-warning btn-sm" for="warningNotifications">Warning</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="errorNotifications" value="error">
+                            <label class="btn btn-outline-danger btn-sm" for="errorNotifications">Error</label>
+                        </div>
+                        <small class="text-muted" id="notificationCount">0 notifications</small>
+                    </div>
+                    <div id="notificationsList">
+                        <!-- Notifications will be loaded here -->
+                    </div>
+                    <div id="notificationsEmpty" class="text-center py-4" style="display: none;">
+                        <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">No notifications</h6>
+                        <p class="text-muted small">You're all caught up!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Search Modal -->
+    <div class="modal fade" id="globalSearchModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content error-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-search text-primary"></i> Global Search
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="globalSearchInput" 
+                               placeholder="Search campaigns, messages, templates, settings..." 
+                               autocomplete="off">
+                        <button class="btn btn-outline-secondary" type="button" onclick="clearGlobalSearch()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="searchCampaigns" checked>
+                            <label class="form-check-label" for="searchCampaigns">Campaigns</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="searchMessages" checked>
+                            <label class="form-check-label" for="searchMessages">Messages</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="searchTemplates" checked>
+                            <label class="form-check-label" for="searchTemplates">Templates</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="searchSettings" checked>
+                            <label class="form-check-label" for="searchSettings">Settings</label>
+                        </div>
+                    </div>
+                    <div id="globalSearchResults">
+                        <!-- Search results will be loaded here -->
+                    </div>
+                    <div id="globalSearchEmpty" class="text-center py-4" style="display: none;">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">No results found</h6>
+                        <p class="text-muted small">Try different keywords or filters</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
+    <!-- Global JavaScript for UI/UX Features -->
+    <script>
+        // Global variables
+        let isLoading = false;
+        let errorToastTimeout;
+        let notifications = [];
+        let searchResults = [];
+        let searchTimeout;
+
+        // Loading States Management
+        function showLoading(message = 'Loading...') {
+            isLoading = true;
+            document.getElementById('loadingText').textContent = message;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            isLoading = false;
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showSkeletonLoading(containerId, count = 3) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = Array(count).fill(`
+                <div class="col-md-4 mb-3">
+                    <div class="card skeleton-loading skeleton-card">
+                        <div class="card-body">
+                            <div class="skeleton-loading skeleton-text"></div>
+                            <div class="skeleton-loading skeleton-text" style="width: 60%;"></div>
+                            <div class="skeleton-loading skeleton-text" style="width: 40%;"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Error Handling
+        function showError(message, title = 'Error', type = 'error', duration = 5000) {
+            // Clear existing timeout
+            if (errorToastTimeout) {
+                clearTimeout(errorToastTimeout);
+            }
+
+            const toastContainer = document.getElementById('errorToastContainer');
+            const toastId = 'toast-' + Date.now();
+            
+            const toastHtml = `
+                <div class="toast show" id="${toastId}" role="alert">
+                    <div class="toast-header bg-${type === 'error' ? 'danger' : type === 'warning' ? 'warning' : 'info'} text-white">
+                        <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" onclick="removeToast('${toastId}')"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+            
+            // Auto remove after duration
+            errorToastTimeout = setTimeout(() => {
+                removeToast(toastId);
+            }, duration);
+        }
+
+        function removeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.remove();
+            }
+        }
+
+        function showErrorModal(message, title = 'Error', details = null) {
+            const modalHtml = `
+                <div class="modal fade" id="errorModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content error-modal">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-exclamation-triangle text-danger"></i> ${title}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>${message}</p>
+                                ${details ? `<details class="mt-3">
+                                    <summary>Technical Details</summary>
+                                    <pre class="mt-2 p-2 bg-light rounded"><code>${JSON.stringify(details, null, 2)}</code></pre>
+                                </details>` : ''}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('errorModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('errorModal'));
+            modal.show();
+        }
+
+        // Enhanced fetch with loading and error handling
+        async function enhancedFetch(url, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            };
+
+            const fetchOptions = { ...defaultOptions, ...options };
+
+            try {
+                showLoading();
+                const response = await fetch(url, fetchOptions);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                hideLoading();
+                return data;
+            } catch (error) {
+                hideLoading();
+                
+                // Only show error notification for real network errors
+                // Don't show for normal API responses or intentional disconnections
+                if (error.name === 'TypeError' || 
+                    error.message.includes('fetch') || 
+                    error.message.includes('network') ||
+                    error.message.includes('Failed to fetch')) {
+                    showError(`Network error: ${error.message}`, 'Network Error', 'error');
+                } else {
+                    // For other errors, just log them without showing notification
+                    console.error('API request failed:', error);
+                }
+                
+                throw error;
+            }
+        }
+
+        // Notification Center
+        function loadNotifications() {
+            enhancedFetch('/api/notifications')
+                .then(data => {
+                    notifications = data || [];
+                    updateNotificationBadge();
+                    displayNotifications();
+                })
+                .catch(error => {
+                    console.error('Failed to load notifications:', error);
+                });
+        }
+
+        function updateNotificationBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function displayNotifications(filter = 'all') {
+            const container = document.getElementById('notificationsList');
+            const emptyDiv = document.getElementById('notificationsEmpty');
+            
+            let filteredNotifications = notifications;
+            
+            if (filter === 'unread') {
+                filteredNotifications = notifications.filter(n => !n.read);
+            } else if (filter !== 'all') {
+                filteredNotifications = notifications.filter(n => n.type === filter);
+            }
+            
+            if (filteredNotifications.length === 0) {
+                container.innerHTML = '';
+                emptyDiv.style.display = 'block';
+                return;
+            }
+            
+            emptyDiv.style.display = 'none';
+            
+            container.innerHTML = filteredNotifications.map(notification => `
+                <div class="notification-item ${notification.read ? '' : 'unread'} ${notification.type}" 
+                     onclick="markNotificationAsRead('${notification.id}')">
+                    <div class="d-flex align-items-start">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="fas fa-${getNotificationIcon(notification.type)} fa-lg text-${getNotificationColor(notification.type)}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="mb-1">${notification.title}</h6>
+                                <small class="text-muted">${formatTime(notification.timestamp)}</small>
+                            </div>
+                            <p class="mb-1">${notification.message}</p>
+                            ${notification.details ? `<small class="text-muted">${notification.details}</small>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('notificationCount').textContent = `${filteredNotifications.length} notifications`;
+        }
+
+        function getNotificationIcon(type) {
+            switch (type) {
+                case 'success': return 'check-circle';
+                case 'warning': return 'exclamation-triangle';
+                case 'error': return 'times-circle';
+                case 'info': return 'info-circle';
+                default: return 'bell';
+            }
+        }
+
+        function getNotificationColor(type) {
+            switch (type) {
+                case 'success': return 'success';
+                case 'warning': return 'warning';
+                case 'error': return 'danger';
+                case 'info': return 'info';
+                default: return 'primary';
+            }
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        function markNotificationAsRead(id) {
+            enhancedFetch(`/api/notifications/${id}/read`, { method: 'POST' })
+                .then(() => {
+                    const notification = notifications.find(n => n.id === id);
+                    if (notification) {
+                        notification.read = true;
+                        updateNotificationBadge();
+                        displayNotifications();
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to mark notification as read:', error);
+                });
+        }
+
+        function markAllAsRead() {
+            enhancedFetch('/api/notifications/mark-all-read', { method: 'POST' })
+                .then(() => {
+                    notifications.forEach(n => n.read = true);
+                    updateNotificationBadge();
+                    displayNotifications();
+                    showError('All notifications marked as read', 'Success', 'success');
+                })
+                .catch(error => {
+                    console.error('Failed to mark all notifications as read:', error);
+                });
+        }
+
+        function clearAllNotifications() {
+            if (!confirm('Are you sure you want to clear all notifications?')) return;
+            
+            enhancedFetch('/api/notifications/clear-all', { method: 'POST' })
+                .then(() => {
+                    notifications = [];
+                    updateNotificationBadge();
+                    displayNotifications();
+                    showError('All notifications cleared', 'Success', 'success');
+                })
+                .catch(error => {
+                    console.error('Failed to clear notifications:', error);
+                });
+        }
+
+        // Global Search
+        function initGlobalSearch() {
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        performGlobalSearch(this.value);
+                    }, 300);
+                });
+            }
+        }
+
+        function performGlobalSearch(query) {
+            if (!query.trim()) {
+                document.getElementById('globalSearchResults').innerHTML = '';
+                document.getElementById('globalSearchEmpty').style.display = 'none';
+                return;
+            }
+
+            const searchTypes = {
+                campaigns: document.getElementById('searchCampaigns').checked,
+                messages: document.getElementById('searchMessages').checked,
+                templates: document.getElementById('searchTemplates').checked,
+                settings: document.getElementById('searchSettings').checked
+            };
+
+            enhancedFetch(`/api/search?q=${encodeURIComponent(query)}&types=${JSON.stringify(searchTypes)}`)
+                .then(data => {
+                    searchResults = data || [];
+                    displaySearchResults();
+                })
+                .catch(error => {
+                    console.error('Search failed:', error);
+                    searchResults = [];
+                    displaySearchResults();
+                });
+        }
+
+        function displaySearchResults() {
+            const container = document.getElementById('globalSearchResults');
+            const emptyDiv = document.getElementById('globalSearchEmpty');
+            
+            if (searchResults.length === 0) {
+                container.innerHTML = '';
+                emptyDiv.style.display = 'block';
+                return;
+            }
+            
+            emptyDiv.style.display = 'none';
+            
+            container.innerHTML = searchResults.map(result => `
+                <div class="search-result-item" onclick="navigateToResult('${result.type}', '${result.id}')">
+                    <div class="d-flex align-items-center">
+                        <div class="search-result-icon bg-${getResultColor(result.type)}">
+                            <i class="fas fa-${getResultIcon(result.type)}"></i>
+                        </div>
+                        <div class="search-result-content">
+                            <div class="search-result-title">${result.title}</div>
+                            <div class="search-result-subtitle">${result.subtitle}</div>
+                        </div>
+                        <div class="ms-auto">
+                            <span class="badge bg-${getResultColor(result.type)}">${result.type}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getResultIcon(type) {
+            switch (type) {
+                case 'campaign': return 'paper-plane';
+                case 'message': return 'comment';
+                case 'template': return 'file-alt';
+                case 'setting': return 'cog';
+                default: return 'search';
+            }
+        }
+
+        function getResultColor(type) {
+            switch (type) {
+                case 'campaign': return 'primary';
+                case 'message': return 'success';
+                case 'template': return 'info';
+                case 'setting': return 'warning';
+                default: return 'secondary';
+            }
+        }
+
+        function navigateToResult(type, id) {
+            // Close search modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('globalSearchModal'));
+            if (modal) modal.hide();
+            
+            // Navigate based on type
+            switch (type) {
+                case 'campaign':
+                    window.location.href = `/campaigns#${id}`;
+                    break;
+                case 'message':
+                    window.location.href = `/messages#${id}`;
+                    break;
+                case 'template':
+                    window.location.href = `/messages#template-${id}`;
+                    break;
+                case 'setting':
+                    window.location.href = `/settings#${id}`;
+                    break;
+            }
+        }
+
+        function clearGlobalSearch() {
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                document.getElementById('globalSearchResults').innerHTML = '';
+                document.getElementById('globalSearchEmpty').style.display = 'none';
+            }
+        }
+
+        // Global error handler
+        window.addEventListener('error', function(event) {
+            showError(`JavaScript Error: ${event.error?.message || 'Unknown error'}`, 'Runtime Error', 'error');
+        });
+
+        window.addEventListener('unhandledrejection', function(event) {
+            showError(`Promise Rejection: ${event.reason}`, 'Async Error', 'error');
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add loading class to body during initial load
+            document.body.classList.add('loading');
+            
+            // Remove loading class after page is ready
+            setTimeout(() => {
+                document.body.classList.remove('loading');
+            }, 500);
+            
+            // Initialize features
+            loadNotifications();
+            initGlobalSearch();
+            
+            // Auto-refresh notifications every 30 seconds
+            setInterval(loadNotifications, 30000);
+        });
+    </script>
+
+    <!-- Detailed Logs Modal -->
+    <div class="modal fade" id="detailedLogsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-clipboard-list text-warning"></i> Detailed System Logs
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Log Filters -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label">Log Level</label>
+                            <select class="form-select" id="logLevelFilter">
+                                <option value="all">All Levels</option>
+                                <option value="error">Error</option>
+                                <option value="warning">Warning</option>
+                                <option value="info">Info</option>
+                                <option value="success">Success</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="datetime-local" class="form-control" id="logStartDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">End Date</label>
+                            <input type="datetime-local" class="form-control" id="logEndDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="logSearchInput" placeholder="Search logs...">
+                        </div>
+                    </div>
+
+                    <!-- Log Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-chart-bar"></i> Log Statistics
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-2">
+                                            <h5 class="text-danger" id="errorCount">0</h5>
+                                            <small class="text-muted">Errors</small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <h5 class="text-warning" id="warningCount">0</h5>
+                                            <small class="text-muted">Warnings</small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <h5 class="text-info" id="infoCount">0</h5>
+                                            <small class="text-muted">Info</small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <h5 class="text-success" id="successCount">0</h5>
+                                            <small class="text-muted">Success</small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <h5 class="text-primary" id="totalLogs">0</h5>
+                                            <small class="text-muted">Total</small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <h5 class="text-secondary" id="filteredLogs">0</h5>
+                                            <small class="text-muted">Filtered</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Log Actions -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary btn-sm" onclick="refreshDetailedLogs()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                                <button class="btn btn-success btn-sm" onclick="exportLogs('json')">
+                                    <i class="fas fa-download"></i> Export JSON
+                                </button>
+                                <button class="btn btn-info btn-sm" onclick="exportLogs('csv')">
+                                    <i class="fas fa-file-csv"></i> Export CSV
+                                </button>
+                                <button class="btn btn-warning btn-sm" onclick="exportLogs('txt')">
+                                    <i class="fas fa-file-alt"></i> Export TXT
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="clearAllLogs()">
+                                    <i class="fas fa-trash"></i> Clear All
+                                </button>
+                                <div class="ms-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="autoRefreshLogs" checked>
+                                        <label class="form-check-label" for="autoRefreshLogs">
+                                            Auto Refresh
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logs Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Level</th>
+                                            <th>Source</th>
+                                            <th>Message</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detailedLogsTable">
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <div class="text-muted">
+                                                    <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                                                    <p>Loading logs...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <nav aria-label="Logs pagination">
+                                <ul class="pagination justify-content-center" id="logsPagination">
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="refreshDetailedLogs()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Details Modal -->
+    <div class="modal fade" id="connectionDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-network-wired text-info"></i> Connection Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Connection Statistics</h6>
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Connection Status:</span>
+                                        <span class="badge bg-success" id="overallStatus">Connected</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Active Profiles:</span>
+                                        <span id="activeProfilesCount">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Total Profiles:</span>
+                                        <span id="totalProfilesCount">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Connection Rate:</span>
+                                        <span id="connectionRate">0%</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Last Activity:</span>
+                                        <span id="lastActivity">Never</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Message Statistics</h6>
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Total Messages:</span>
+                                        <span id="totalMessagesCount">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Today's Messages:</span>
+                                        <span id="todayMessagesCount">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Uptime:</span>
+                                        <span id="uptime">0h 0m</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Webhook Status:</span>
+                                        <span class="badge bg-success" id="webhookStatus">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6>Profile Details</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Profile Name</th>
+                                            <th>Status</th>
+                                            <th>Messages</th>
+                                            <th>Last Activity</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profileDetailsTable">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">Loading profiles...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="refreshConnectionDetails()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Detailed Logs Functions
+        let currentLogsPage = 1;
+        let logsPerPage = 50;
+        let logsData = [];
+        let logsStats = {};
+        let autoRefreshInterval = null;
+
+        function showErrorLogs() {
+            const modal = new bootstrap.Modal(document.getElementById('detailedLogsModal'));
+            modal.show();
+            loadDetailedLogs();
+            startAutoRefresh();
+        }
+
+        function loadDetailedLogs() {
+            const level = document.getElementById('logLevelFilter').value;
+            const startDate = document.getElementById('logStartDate').value;
+            const endDate = document.getElementById('logEndDate').value;
+            const search = document.getElementById('logSearchInput').value;
+
+            let url = `/api/logs/detailed?page=${currentLogsPage}&per_page=${logsPerPage}`;
+            if (level !== 'all') url += `&level=${level}`;
+            if (startDate) url += `&start_date=${startDate}`;
+            if (endDate) url += `&end_date=${endDate}`;
+            if (search) url += `&search=${encodeURIComponent(search)}`;
+
+            enhancedFetch(url)
+                .then(data => {
+                    logsData = data.logs || [];
+                    logsStats = data.stats || {};
+                    displayDetailedLogs();
+                    updateLogsStatistics();
+                    updateLogsPagination(data.pagination);
+                })
+                .catch(error => {
+                    console.error('Failed to load detailed logs:', error);
+                    showError('Failed to load logs', 'Error', 'error');
+                });
+        }
+
+        function displayDetailedLogs() {
+            const tbody = document.getElementById('detailedLogsTable');
+            
+            if (logsData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-clipboard-list fa-2x mb-3"></i>
+                                <p>No logs found</p>
+                                <small>Logs will appear here</small>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = logsData.map(log => `
+                <tr class="log-row">
+                    <td>
+                        <small class="text-muted">${formatDateTime(log.timestamp)}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-${getLogLevelColor(log.level)}">${log.level.toUpperCase()}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">${log.source}</span>
+                    </td>
+                    <td>
+                        <div class="log-message">
+                            ${log.message}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="copyLogMessage('${log.message}')" title="Copy">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getLogLevelColor(level) {
+            switch (level) {
+                case 'error': return 'danger';
+                case 'warning': return 'warning';
+                case 'info': return 'info';
+                case 'success': return 'success';
+                default: return 'secondary';
+            }
+        }
+
+        function updateLogsStatistics() {
+            document.getElementById('errorCount').textContent = logsStats.error_count || 0;
+            document.getElementById('warningCount').textContent = logsStats.warning_count || 0;
+            document.getElementById('infoCount').textContent = logsStats.info_count || 0;
+            document.getElementById('successCount').textContent = logsStats.success_count || 0;
+            document.getElementById('totalLogs').textContent = logsStats.total_logs || 0;
+            document.getElementById('filteredLogs').textContent = logsStats.filtered_logs || 0;
+        }
+
+        function updateLogsPagination(pagination) {
+            const paginationEl = document.getElementById('logsPagination');
+            
+            if (!pagination || pagination.pages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            
+            // Previous button
+            html += `
+                <li class="page-item ${pagination.page === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changeLogsPage(${pagination.page - 1})">Previous</a>
+                </li>
+            `;
+
+            // Page numbers
+            for (let i = 1; i <= pagination.pages; i++) {
+                if (i === 1 || i === pagination.pages || (i >= pagination.page - 2 && i <= pagination.page + 2)) {
+                    html += `
+                        <li class="page-item ${i === pagination.page ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="changeLogsPage(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === pagination.page - 3 || i === pagination.page + 3) {
+                    html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+            }
+
+            // Next button
+            html += `
+                <li class="page-item ${pagination.page === pagination.pages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changeLogsPage(${pagination.page + 1})">Next</a>
+                </li>
+            `;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function changeLogsPage(page) {
+            currentLogsPage = page;
+            loadDetailedLogs();
+        }
+
+        function refreshDetailedLogs() {
+            currentLogsPage = 1;
+            loadDetailedLogs();
+            showError('Logs refreshed', 'Info', 'info');
+        }
+
+        function exportLogs(format) {
+            const level = document.getElementById('logLevelFilter').value;
+            const startDate = document.getElementById('logStartDate').value;
+            const endDate = document.getElementById('logEndDate').value;
+
+            let url = `/api/logs/export?format=${format}`;
+            if (level !== 'all') url += `&level=${level}`;
+            if (startDate) url += `&start_date=${startDate}`;
+            if (endDate) url += `&end_date=${endDate}`;
+
+            window.open(url, '_blank');
+            showError(`Logs exported as ${format.toUpperCase()}`, 'Success', 'success');
+        }
+
+        function clearAllLogs() {
+            if (!confirm('Are you sure you want to clear all logs? This action cannot be undone.')) return;
+
+            enhancedFetch('/api/logs/clear', { method: 'POST' })
+                .then(data => {
+                    if (data.success) {
+                        loadDetailedLogs();
+                        showError('All logs cleared', 'Success', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to clear logs:', error);
+                    showError('Failed to clear logs', 'Error', 'error');
+                });
+        }
+
+        function copyLogMessage(message) {
+            navigator.clipboard.writeText(message).then(() => {
+                showError('Log message copied to clipboard', 'Success', 'success');
+            }).catch(() => {
+                showError('Failed to copy message', 'Error', 'error');
+            });
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            
+            if (document.getElementById('autoRefreshLogs').checked) {
+                autoRefreshInterval = setInterval(() => {
+                    loadDetailedLogs();
+                }, 10000); // Refresh every 10 seconds
+            }
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function setupSocketListeners() {
+            // Socket.IO event listeners for real-time updates
+            if (typeof io !== 'undefined') {
+                const socket = io();
+                
+                socket.on('connect', function() {
+                    console.log('Socket connected');
+                });
+                
+                socket.on('disconnect', function() {
+                    console.log('Socket disconnected');
+                });
+                
+                socket.on('message_update', function(data) {
+                    // Handle real-time message updates
+                    console.log('Message update received:', data);
+                });
+                
+                socket.on('connection_update', function(data) {
+                    // Handle real-time connection updates
+                    console.log('Connection update received:', data);
+                    updateConnectionStatus();
+                });
+                
+                socket.on('notification', function(data) {
+                    // Handle real-time notifications
+                    showError(data.message, data.type || 'info', data.level || 'info');
+                });
+            }
+        }
+
+        // Event listeners for logs modal
+        document.addEventListener('DOMContentLoaded', function() {
+            // Log filters event listeners
+            const logFilters = ['logLevelFilter', 'logStartDate', 'logEndDate'];
+            logFilters.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', () => {
+                        currentLogsPage = 1;
+                        loadDetailedLogs();
+                    });
+                }
+            });
+
+            // Log search input
+            const logSearchInput = document.getElementById('logSearchInput');
+            if (logSearchInput) {
+                let searchTimeout;
+                logSearchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        currentLogsPage = 1;
+                        loadDetailedLogs();
+                    }, 500);
+                });
+            }
+
+            // Auto refresh toggle
+            const autoRefreshToggle = document.getElementById('autoRefreshLogs');
+            if (autoRefreshToggle) {
+                autoRefreshToggle.addEventListener('change', function() {
+                    if (this.checked) {
+                        startAutoRefresh();
+                    } else {
+                        stopAutoRefresh();
+                    }
+                });
+            }
+        });
+
+        // Clean up on modal close
+        document.getElementById('detailedLogsModal').addEventListener('hidden.bs.modal', function() {
+            stopAutoRefresh();
+        });
+
+        // Connection Details Functions
+        function showConnectionDetails() {
+            const modal = new bootstrap.Modal(document.getElementById('connectionDetailsModal'));
+            modal.show();
+            loadConnectionDetails();
+        }
+
+        function loadConnectionDetails() {
+            // Load overall connection status
+            enhancedFetch('/api/connection/overview')
+                .then(data => {
+                    document.getElementById('overallStatus').textContent = data.active_profiles > 0 ? 'Connected' : 'Disconnected';
+                    document.getElementById('overallStatus').className = data.active_profiles > 0 ? 'badge bg-success' : 'badge bg-secondary';
+                    document.getElementById('activeProfilesCount').textContent = data.active_profiles;
+                    document.getElementById('totalProfilesCount').textContent = data.total_profiles;
+                    document.getElementById('connectionRate').textContent = data.connection_rate + '%';
+                    document.getElementById('totalMessagesCount').textContent = data.total_messages;
+                    document.getElementById('todayMessagesCount').textContent = data.today_messages;
+                    
+                    if (data.last_activity) {
+                        document.getElementById('lastActivity').textContent = new Date(data.last_activity).toLocaleString();
+                    } else {
+                        document.getElementById('lastActivity').textContent = 'Never';
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load connection overview:', error);
+                });
+
+            // Load profile details
+            enhancedFetch('/api/profiles')
+                .then(profiles => {
+                    const tbody = document.getElementById('profileDetailsTable');
+                    
+                    if (!profiles || profiles.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No profiles found</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = profiles.map(profile => `
+                        <tr>
+                            <td>${profile.name}</td>
+                            <td>
+                                <span class="badge bg-${profile.status === 'connected' ? 'success' : 'secondary'}">${profile.status}</span>
+                            </td>
+                            <td>${profile.message_count || 0}</td>
+                            <td>${profile.last_activity ? new Date(profile.last_activity).toLocaleString() : 'Never'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-info" onclick="viewProfileDetails('${profile.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Failed to load profile details:', error);
+                    document.getElementById('profileDetailsTable').innerHTML = 
+                        '<tr><td colspan="5" class="text-center text-danger">Failed to load profiles</td></tr>';
+                });
+        }
+
+        function refreshConnectionDetails() {
+            loadConnectionDetails();
+            showError('Connection details refreshed', 'Info', 'info');
+        }
+
+        function viewProfileDetails(profileId) {
+            enhancedFetch(`/api/connection/status/${profileId}`)
+                .then(data => {
+                    showError(`Profile: ${data.profile_name} - Status: ${data.status} - Messages: ${data.message_count}`, 'Info', 'info');
+                })
+                .catch(error => {
+                    console.error('Failed to get profile details:', error);
+                });
+        }
+
+        // Real-time stats update
+        function updateDashboardStats() {
+            enhancedFetch('/api/connection/stats')
+                .then(stats => {
+                    // Update sidebar stats
+                    const activeElement = document.getElementById('activeProfilesCount');
+                    const totalElement = document.getElementById('totalProfilesCount');
+                    const rateElement = document.getElementById('connectionRate');
+                    const statusElement = document.getElementById('overallStatus');
+                    const lastActivityElement = document.getElementById('lastActivity');
+                    
+                    if (activeElement) activeElement.textContent = stats.connected_profiles;
+                    if (totalElement) totalElement.textContent = stats.total_profiles;
+                    if (rateElement) rateElement.textContent = stats.success_rate + '%';
+                    
+                    // Update overall status badge
+                    if (statusElement) {
+                        if (stats.connected_profiles > 0) {
+                            statusElement.textContent = 'Connected';
+                            statusElement.className = 'badge bg-success';
+                        } else if (stats.connecting_profiles > 0) {
+                            statusElement.textContent = 'Connecting';
+                            statusElement.className = 'badge bg-warning';
+                        } else {
+                            statusElement.textContent = 'Disconnected';
+                            statusElement.className = 'badge bg-danger';
+                        }
+                    }
+                    
+                    // Update last activity
+                    if (lastActivityElement) {
+                        lastActivityElement.textContent = new Date().toLocaleTimeString();
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to update stats:', error);
+                });
+        }
+
+        // Update stats every 5 seconds
+        setInterval(updateDashboardStats, 5000);
+        
+        // Global connection status function - used across all pages
+        function updateConnectionStatus() {
+            // Skip connection status update on numbers page as it has its own implementation
+            if (window.location.pathname === '/numbers') {
+                return;
+            }
+            
+            // Get real profile data from Profiles API
+            enhancedFetch('/api/profiles/')
+            .then(data => {
+                const statusElement = document.getElementById('connectionStatus');
+                const infoElement = document.getElementById('connectionInfo');
+                
+                if (!statusElement) return; // Element might not exist on some pages
+                
+                if (Array.isArray(data)) {
+                    const connectedProfiles = data.filter(p => p.status === 'connected');
+                    const totalProfiles = data.length;
+                    
+                    if (connectedProfiles.length > 0) {
+                        statusElement.className = 'badge bg-success';
+                        statusElement.textContent = 'Connected';
+                        if (infoElement) {
+                            infoElement.textContent = `${connectedProfiles.length}/${totalProfiles} active profiles`;
+                        }
+                    } else {
+                        statusElement.className = 'badge bg-secondary';
+                        statusElement.textContent = 'Disconnected';
+                        if (infoElement) {
+                            infoElement.textContent = `0/${totalProfiles} active profiles`;
+                        }
+                    }
+                } else {
+                    statusElement.className = 'badge bg-warning';
+                    statusElement.textContent = 'Unknown';
+                    if (infoElement) {
+                        infoElement.textContent = 'Profile data unavailable';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Failed to update connection status:', error);
+                const statusElement = document.getElementById('connectionStatus');
+                const infoElement = document.getElementById('connectionInfo');
+                
+                if (statusElement) {
+                    statusElement.className = 'badge bg-danger';
+                    statusElement.textContent = 'Error';
+                }
+                if (infoElement) {
+                    infoElement.textContent = 'Cannot load profile data';
+                }
+            });
+        }
+
+        // Start connection status updates on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboardStats();
+            
+            // Update connection status immediately
+            updateConnectionStatus();
+            
+            // Set up periodic updates every 10 seconds
+            setInterval(updateConnectionStatus, 10000);
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html> 

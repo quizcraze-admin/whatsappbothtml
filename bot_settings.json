@@ -1,0 +1,11 @@
+{
+  "active_manager": "ilkin",
+  "min_wait": 8,
+  "max_wait": 12,
+  "break_after": 40,
+  "break_random": 10,
+  "break_min": 3,
+  "break_max": 5,
+  "max_hourly": 100,
+  "max_daily": 500
+}

@@ -1,0 +1,1347 @@
+{% extends "base.html" %}
+
+{% block title %}Profiles - WhatsApp Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar p-0">
+            <div class="p-3">
+                <h4 class="text-white mb-4">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Bot
+                </h4>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/campaigns">
+                        <i class="fas fa-paper-plane"></i> Campaigns
+                    </a>
+                    <a class="nav-link" href="/messages">
+                        <i class="fas fa-comments"></i> Messages
+                    </a>
+                    <a class="nav-link active" href="/profiles">
+                        <i class="fas fa-users"></i> Profiles
+                    </a>
+                    <a class="nav-link" href="/numbers">
+                        <i class="fas fa-phone"></i> Numbers
+                    </a>
+                    <a class="nav-link" href="/analytics">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                    <a class="nav-link" href="/settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
+                <div class="container-fluid">
+                    <span class="navbar-brand">
+                        <i class="fas fa-users text-primary"></i> WhatsApp Profiles
+                    </span>
+                    <div class="navbar-nav ms-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="connection-status">
+                                <span class="badge bg-secondary" id="connectionStatus">Disconnected</span>
+                                <small class="text-muted" id="connectionInfo">0 active profiles</small>
+                            </div>
+                            <button class="btn btn-info btn-sm" onclick="showConnectionDetails()">
+                                <i class="fas fa-info-circle"></i> Connection Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="container-fluid">
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card clickable-card" onclick="showAllProfiles()" style="cursor: pointer;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h3 class="mb-0" id="totalProfiles">0</h3>
+                                <p class="mb-0">Total Profiles</p>
+                                <small class="text-muted">Click to view all</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card-success clickable-card" onclick="showConnectedProfiles()" style="cursor: pointer;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-wifi fa-2x mb-2"></i>
+                                <h3 class="mb-0" id="connectedProfiles">0</h3>
+                                <p class="mb-0">Connected</p>
+                                <small class="text-muted">Click to view connected</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card-warning clickable-card" onclick="showPendingProfiles()" style="cursor: pointer;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-clock fa-2x mb-2"></i>
+                                <h3 class="mb-0" id="pendingProfiles">0</h3>
+                                <p class="mb-0">Connecting</p>
+                                <small class="text-muted">Click to view pending</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card-danger clickable-card" onclick="showDisconnectedProfiles()" style="cursor: pointer;">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                <h3 class="mb-0" id="disconnectedProfiles">0</h3>
+                                <p class="mb-0">Disconnected</p>
+                                <small class="text-muted">Click to view disconnected</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Management -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-cogs text-primary"></i> Profile Management
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <input type="text" class="form-control form-control-sm" id="searchProfiles" 
+                                           placeholder="Search profiles..." style="width: 200px;">
+                                    <select class="form-select form-select-sm" id="filterProfiles" style="width: 150px;">
+                                        <option value="">All Status</option>
+                                        <option value="connected">Connected</option>
+                                        <option value="connecting">Connecting</option>
+                                        <option value="disconnected">Disconnected</option>
+                                        <option value="error">Error</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="refreshProfiles()">
+                                        <i class="fas fa-sync-alt"></i> Refresh
+                                    </button>
+                                    <button class="btn btn-sm btn-success" onclick="showAddProfile()">
+                                        <i class="fas fa-plus"></i> Add Profile
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="cleanupSessions()" title="Clean up all inactive sessions to prevent memory leaks">
+                                        <i class="fas fa-broom"></i> Cleanup Sessions
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="profilesContainer">
+                                    <!-- Profiles will be loaded here -->
+                                </div>
+                                <div id="profilesEmpty" class="text-center py-4" style="display: none;">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <h6 class="text-muted">No profiles found</h6>
+                                    <p class="text-muted small">Create your first WhatsApp profile to get started</p>
+                                    <button class="btn btn-primary btn-sm" onclick="showAddProfile()">
+                                        <i class="fas fa-plus"></i> Add Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proxy Management -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-network-wired text-info"></i> Proxy Management
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-success" onclick="showAddProxy()">
+                                        <i class="fas fa-plus"></i> Add Proxy
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="refreshProxies()">
+                                        <i class="fas fa-sync-alt"></i> Refresh
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="proxiesContainer">
+                                    <!-- Proxies will be loaded here -->
+                                </div>
+                                <div id="proxiesEmpty" class="text-center py-4" style="display: none;">
+                                    <i class="fas fa-network-wired fa-3x text-muted mb-3"></i>
+                                    <h6 class="text-muted">No proxies configured</h6>
+                                    <p class="text-muted small">Add proxies to improve connection stability</p>
+                                    <button class="btn btn-success btn-sm" onclick="showAddProxy()">
+                                        <i class="fas fa-plus"></i> Add Proxy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Profile Modal -->
+<div class="modal fade" id="addProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="profileFormTitle">
+                    <i class="fas fa-user-plus text-primary"></i> Add New Profile
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addProfileForm">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="mb-3">Profile Information</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Manager Name *</label>
+                                <input type="text" class="form-control" id="profileName" required>
+                                <small class="text-muted">This will be your profile identifier</small>
+                            </div>
+
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="mb-3">Connection Settings</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Proxy (Optional)</label>
+                                <select class="form-control" id="profileProxy">
+                                    <option value="">No Proxy</option>
+                                </select>
+                                <small class="text-muted">Select a proxy for this profile</small>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()">
+                    <i class="fas fa-save"></i> Create Profile
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Proxy Modal -->
+<div class="modal fade" id="addProxyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="proxyFormTitle">
+                    <i class="fas fa-network-wired text-info"></i> Add New Proxy
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addProxyForm">
+                    <div class="mb-3">
+                        <label class="form-label">Proxy Name *</label>
+                        <input type="text" class="form-control" id="proxyName" required>
+                        <small class="text-muted">Give your proxy a descriptive name</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Proxy Type *</label>
+                        <select class="form-control" id="proxyType" required>
+                            <option value="http">HTTP</option>
+                            <option value="https">HTTPS</option>
+                            <option value="socks4">SOCKS4</option>
+                            <option value="socks5">SOCKS5</option>
+                        </select>
+                        <small class="text-muted">Select the proxy protocol</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Host/IP *</label>
+                        <input type="text" class="form-control" id="proxyHost" required>
+                        <small class="text-muted">Proxy server address</small>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Port *</label>
+                                <input type="number" class="form-control" id="proxyPort" required min="1" max="65535">
+                                <small class="text-muted">Proxy server port</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Timeout (seconds)</label>
+                                <input type="number" class="form-control" id="proxyTimeout" value="30" min="5" max="300">
+                                <small class="text-muted">Connection timeout</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username (Optional)</label>
+                        <input type="text" class="form-control" id="proxyUsername">
+                        <small class="text-muted">Leave empty if no authentication required</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password (Optional)</label>
+                        <input type="password" class="form-control" id="proxyPassword">
+                        <small class="text-muted">Leave empty if no authentication required</small>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="proxyActive" checked>
+                            <label class="form-check-label" for="proxyActive">
+                                Active
+                            </label>
+                        </div>
+                        <small class="text-muted">Enable/disable this proxy</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" onclick="saveProxy()">
+                    <i class="fas fa-save"></i> Save Proxy
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrCodeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-qrcode text-success"></i> Connect WhatsApp - <span id="qrProfileName"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrCodeContainer">
+                    <!-- QR code will be loaded here -->
+                </div>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>How to connect:</strong>
+                    <ol class="mb-0 mt-2 text-start">
+                        <li>Open WhatsApp on your phone</li>
+                        <li>Go to Settings → Linked Devices</li>
+                        <li>Tap "Link a Device"</li>
+                        <li>Scan the QR code above</li>
+                    </ol>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-center gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="refreshQRCode()">
+                            <i class="fas fa-sync-alt"></i> Refresh QR
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" id="checkStatusBtn" onclick="checkConnectionStatus()">
+                            <i class="fas fa-check"></i> Check Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Profiles Management Functions
+let profiles = [];
+let profilesRefreshInterval;
+let qrRefreshInterval;
+let currentQRProfileId = null;
+
+// Initialize profiles page
+document.addEventListener('DOMContentLoaded', function() {
+    loadProfiles();
+    loadProxies();
+    setupRealTimeUpdates();
+    updateConnectionStatus();
+    
+    // Initialize SocketIO for real-time updates
+    if (typeof io !== 'undefined') {
+        const socket = io();
+        
+        socket.on('profile_status_update', function(data) {
+            console.log('Profile status update received:', data);
+            
+            // Update the specific profile in our array
+            const profileIndex = profiles.findIndex(p => p.id === data.profile_id);
+            if (profileIndex !== -1) {
+                profiles[profileIndex] = data.profile;
+                displayProfiles();
+                updateProfileStats();
+                
+                // Show notification for status changes
+                if (data.profile.status === 'connected') {
+                    showNotification(`Profile "${data.profile.name}" connected successfully!`, 'success');
+                } else if (data.profile.status === 'disconnected') {
+                    showNotification(`Profile "${data.profile.name}" disconnected`, 'warning');
+                }
+            }
+        });
+        
+        socket.on('connect', function() {
+            console.log('Connected to server for real-time updates');
+        });
+        
+        socket.on('disconnect', function() {
+            console.log('Disconnected from server');
+        });
+    }
+});
+
+function loadProfiles() {
+    enhancedFetch('/api/profiles')
+        .then(data => {
+            profiles = data || [];
+            console.log('Loaded profiles:', profiles);
+            displayProfiles();
+            updateProfileStats();
+        })
+        .catch(error => {
+            console.error('Failed to load profiles:', error);
+            showNotification('Failed to load profiles', 'error');
+        });
+}
+
+function displayProfiles() {
+    const container = document.getElementById('profilesContainer');
+    const emptyDiv = document.getElementById('profilesEmpty');
+    
+    console.log('Displaying profiles:', profiles);
+    
+    if (!profiles || profiles.length === 0) {
+        container.innerHTML = '';
+        emptyDiv.style.display = 'block';
+        console.log('No profiles found, showing empty state');
+        return;
+    }
+    
+    emptyDiv.style.display = 'none';
+    
+    container.innerHTML = profiles.map(profile => {
+        const statusColor = getStatusColor(profile.status);
+        const statusIcon = getStatusIcon(profile.status);
+        
+        return `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card profile-card h-100" data-profile-id="${profile.id}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">${profile.name}</h6>
+                        <span class="badge bg-${statusColor}">${profile.status}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-info mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-${statusIcon} text-${statusColor} me-2"></i>
+                                <span class="profile-status">${profile.status.charAt(0).toUpperCase() + profile.status.slice(1)}</span>
+                            </div>
+                            ${profile.phone ? `
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-phone text-muted me-2"></i>
+                                    <span>${profile.phone}</span>
+                                </div>
+                            ` : ''}
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-calendar text-muted me-2"></i>
+                                <span>Created: ${formatDate(profile.created_at)}</span>
+                            </div>
+                            ${profile.last_activity ? `
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-clock text-muted me-2"></i>
+                                    <span>Last: ${formatDate(profile.last_activity)}</span>
+                                </div>
+                            ` : ''}
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-envelope text-muted me-2"></i>
+                                <span>${profile.message_count || 0} messages</span>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-actions d-flex gap-2 flex-wrap">
+                            ${profile.status === 'disconnected' || profile.status === 'error' ? `
+                                <button class="btn btn-success btn-sm" onclick="connectProfile('${profile.id}')">
+                                    <i class="fas fa-play"></i> Connect
+                                </button>
+                            ` : ''}
+                            ${profile.status === 'connected' ? `
+                                <button class="btn btn-warning btn-sm" onclick="disconnectProfile('${profile.id}')">
+                                    <i class="fas fa-stop"></i> Disconnect
+                                </button>
+                            ` : ''}
+                            ${profile.status === 'connecting' ? `
+                                <button class="btn btn-info btn-sm" onclick="showQRCode('${profile.id}')">
+                                    <i class="fas fa-qrcode"></i> QR Code
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-outline-warning btn-sm me-1" onclick="forceDisconnect('${profile.id}')" title="Force Disconnect">
+                                <i class="fas fa-unlink"></i>
+                            </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteProfile('${profile.id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateProfileStats() {
+    const totalProfiles = profiles.length;
+    const connectedProfiles = profiles.filter(p => p.status === 'connected').length;
+    const pendingProfiles = profiles.filter(p => p.status === 'connecting').length;
+    const disconnectedProfiles = profiles.filter(p => p.status === 'disconnected' || p.status === 'error').length;
+    
+    document.getElementById('totalProfiles').textContent = totalProfiles;
+    document.getElementById('connectedProfiles').textContent = connectedProfiles;
+    document.getElementById('pendingProfiles').textContent = pendingProfiles;
+    document.getElementById('disconnectedProfiles').textContent = disconnectedProfiles;
+    
+    // Update connection status in navbar
+    const connectionStatus = document.getElementById('connectionStatus');
+    const connectionInfo = document.getElementById('connectionInfo');
+    
+    if (connectedProfiles > 0) {
+        connectionStatus.className = 'badge bg-success';
+        connectionStatus.textContent = 'Connected';
+        connectionInfo.textContent = `${connectedProfiles} active profiles`;
+    } else {
+        connectionStatus.className = 'badge bg-secondary';
+        connectionStatus.textContent = 'Disconnected';
+        connectionInfo.textContent = '0 active profiles';
+    }
+}
+
+function getStatusColor(status) {
+    switch (status) {
+        case 'connected': return 'success';
+        case 'connecting': return 'warning';
+        case 'disconnected': return 'secondary';
+        case 'error': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+function getStatusIcon(status) {
+    switch (status) {
+        case 'connected': return 'check-circle';
+        case 'connecting': return 'clock';
+        case 'disconnected': return 'times-circle';
+        case 'error': return 'exclamation-triangle';
+        default: return 'question-circle';
+    }
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'Never';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    
+    if (diff < 60000) return 'Just now';
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+    if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+    return date.toLocaleDateString();
+}
+
+function showAddProfile() {
+    clearProfileForm();
+    loadProxyOptions();
+    const modal = new bootstrap.Modal(document.getElementById('addProfileModal'));
+    modal.show();
+}
+
+function clearProfileForm() {
+    const form = document.getElementById('addProfileForm');
+    if (form) {
+        form.reset();
+        form.removeAttribute('data-profile-id');
+    }
+    document.getElementById('profileFormTitle').textContent = 'Add New Profile';
+}
+
+function saveProfile() {
+    const form = document.getElementById('addProfileForm');
+    if (!form) {
+        showNotification('Form not found', 'error');
+        return;
+    }
+    
+    const profileId = form.getAttribute('data-profile-id');
+    const isUpdate = !!profileId;
+    
+    const profileData = {
+        name: document.getElementById('profileName').value,
+        proxy_id: document.getElementById('profileProxy').value || null
+    };
+    
+    if (!profileData.name) {
+        showNotification('Manager name is required', 'error');
+        return;
+    }
+    
+    const url = isUpdate ? `/api/profiles/${profileId}` : '/api/profiles';
+    const method = isUpdate ? 'PUT' : 'POST';
+    
+    enhancedFetch(url, {
+        method: method,
+        body: JSON.stringify(profileData)
+    })
+    .then(data => {
+        if (data.success) {
+            showNotification(isUpdate ? 'Profile updated successfully' : 'Profile created successfully', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('addProfileModal')).hide();
+            
+            if (!isUpdate && data.profile) {
+                // Automatically connect new profile and show QR
+                setTimeout(() => connectProfile(data.profile.id), 500);
+            }
+            
+            loadProfiles();
+        } else {
+            showNotification(data.error || 'Failed to save profile', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Failed to save profile:', error);
+        showNotification('Failed to save profile', 'error');
+    });
+}
+
+function editProfile(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    document.getElementById('profileFormTitle').textContent = 'Edit Profile';
+    document.getElementById('profileName').value = profile.name;
+    document.getElementById('profilePhone').value = profile.phone || '';
+    document.getElementById('profileProxy').value = profile.proxy_id || '';
+    document.getElementById('profileDeviceName').value = profile.metadata?.device_name || 'WhatsApp Bot';
+    document.getElementById('profileOSVersion').value = profile.metadata?.os_version || 'Windows 10';
+    
+    document.getElementById('addProfileForm').setAttribute('data-profile-id', profileId);
+    
+    loadProxyOptions();
+    const modal = new bootstrap.Modal(document.getElementById('addProfileModal'));
+    modal.show();
+}
+
+function forceDisconnect(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    if (!confirm(`Are you sure you want to force disconnect profile "${profile.name}"?`)) return;
+    
+    enhancedFetch(`/api/profiles/force-disconnect/${profileId}`, { method: 'POST' })
+        .then(data => {
+            if (data.success) {
+                showNotification('Profile force disconnected successfully', 'success');
+                loadProfiles();
+            } else {
+                showNotification(data.error || 'Failed to force disconnect profile', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to force disconnect profile:', error);
+            showNotification('Failed to force disconnect profile', 'error');
+        });
+}
+
+function deleteProfile(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    const confirmMessage = `Are you sure you want to delete profile "${profile.name}"?\n\nThis will:\n• Delete the profile from the system\n• Terminate the WhatsApp session\n• Remove all session data\n\nThis action cannot be undone.`;
+    
+    if (!confirm(confirmMessage)) return;
+    
+    showNotification('Deleting profile and terminating session...', 'info');
+    
+    enhancedFetch(`/api/profiles/${profileId}`, { method: 'DELETE' })
+        .then(data => {
+            if (data.success) {
+                showNotification(`Profile "${profile.name}" deleted successfully. WhatsApp session has been terminated.`, 'success');
+                loadProfiles();
+            } else {
+                showNotification(data.error || 'Failed to delete profile', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to delete profile:', error);
+            showNotification('Failed to delete profile. Please try again.', 'error');
+        });
+}
+
+function connectProfile(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    showNotification('Starting WhatsApp session...', 'info');
+    
+    enhancedFetch(`/api/profiles/${profileId}/connect`, { method: 'POST' })
+        .then(data => {
+            if (data.success) {
+                showNotification('WhatsApp session started successfully! Generating QR code...', 'success');
+                loadProfiles();
+                
+                // Show QR code modal immediately
+                setTimeout(() => showQRCode(profileId), 1000);
+            } else {
+                showNotification(data.error || 'Failed to start WhatsApp session', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to connect profile:', error);
+            showNotification('Failed to start WhatsApp session. Make sure WhatsApp API is running.', 'error');
+        });
+}
+
+function disconnectProfile(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    if (!confirm(`Disconnect profile "${profile.name}"? This will stop all active sessions.`)) return;
+    
+    enhancedFetch(`/api/profiles/${profileId}/disconnect`, { method: 'POST' })
+        .then(data => {
+            if (data.success) {
+                showNotification('Profile disconnected successfully', 'success');
+                loadProfiles();
+            } else {
+                showNotification(data.error || 'Failed to disconnect profile', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to disconnect profile:', error);
+            showNotification('Failed to disconnect profile', 'error');
+        });
+}
+
+function showQRCode(profileId) {
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    
+    currentQRProfileId = profileId;
+    document.getElementById('qrProfileName').textContent = profile.name;
+    document.getElementById('qrCodeContainer').innerHTML = `
+        <div class="text-center">
+            <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+            <br><br>
+            <p class="text-muted">Getting QR code from WhatsApp...</p>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('qrCodeModal'));
+    modal.show();
+    
+    // Get QR code from WhatsApp API
+    fetchQRCode(profileId);
+}
+
+function fetchQRCode(profileId) {
+    enhancedFetch(`/api/profiles/${profileId}/qr`)
+        .then(data => {
+            if (data.success && data.qr_code) {
+                displayQRCode(data.qr_code);
+                startConnectionStatusCheck(profileId);
+            } else {
+                // QR not ready yet, retry in 3 seconds
+                const message = data.message || 'Waiting for QR code from WhatsApp...';
+                setTimeout(() => {
+                    document.getElementById('qrCodeContainer').innerHTML = `
+                        <div class="text-center">
+                            <i class="fas fa-clock fa-2x text-warning"></i>
+                            <br><br>
+                            <p class="text-muted">${message}</p>
+                            <small class="text-muted">This may take a few seconds. Please wait...</small>
+                            <br><br>
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    `;
+                    setTimeout(() => fetchQRCode(profileId), 3000);
+                }, 500);
+            }
+        })
+        .catch(error => {
+            console.error('Failed to get QR code:', error);
+            document.getElementById('qrCodeContainer').innerHTML = `
+                <div class="text-center text-danger">
+                    <i class="fas fa-times-circle fa-2x"></i>
+                    <br><br>
+                    <p>Failed to get QR code</p>
+                    <small class="text-muted">Make sure WhatsApp API is running on port 3000</small>
+                    <br><br>
+                    <button class="btn btn-primary btn-sm" onclick="fetchQRCode('${profileId}')">
+                        <i class="fas fa-redo"></i> Try Again
+                    </button>
+                    <br><br>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="closeQRModal()">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `;
+        });
+}
+
+function displayQRCode(qrCode) {
+    document.getElementById('qrCodeContainer').innerHTML = `
+        <div class="text-center">
+            <img src="${qrCode}" alt="QR Code" class="img-fluid" style="max-width: 300px; border: 1px solid #ddd; border-radius: 8px; background: white; padding: 10px;">
+            <div class="mt-3">
+                <p class="text-success fw-bold">
+                    <i class="fas fa-qrcode"></i> QR Code Ready!
+                </p>
+                <p class="text-muted small">Scan with WhatsApp to connect</p>
+                <div class="progress mt-2" style="height: 4px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function startConnectionStatusCheck(profileId) {
+    // Check connection status every 1 second for faster response
+    if (qrRefreshInterval) clearInterval(qrRefreshInterval);
+    
+    qrRefreshInterval = setInterval(() => {
+        checkConnectionStatusFromAPI(profileId);
+    }, 1000);
+    
+    // Also start checking immediately
+    setTimeout(() => checkConnectionStatusFromAPI(profileId), 500);
+}
+
+function checkConnectionStatusFromAPI(profileId) {
+    enhancedFetch(`/api/profiles/${profileId}/status`)
+        .then(data => {
+            console.log('Status check response:', data);
+            
+            if (data.success && data.status === 'connected') {
+                // Connection successful!
+                showNotification(`WhatsApp connected successfully!`, 'success');
+                
+                if (qrRefreshInterval) {
+                    clearInterval(qrRefreshInterval);
+                    qrRefreshInterval = null;
+                }
+                
+                // Update the QR container to show success
+                document.getElementById('qrCodeContainer').innerHTML = `
+                    <div class="text-center text-success">
+                        <i class="fas fa-check-circle fa-3x"></i>
+                        <br><br>
+                        <p class="fw-bold">Connected Successfully!</p>
+                        <p class="text-muted">WhatsApp is now connected and ready to use</p>
+                        <button class="btn btn-success btn-sm" onclick="closeQRModal()">
+                            <i class="fas fa-check"></i> Done
+                        </button>
+                    </div>
+                `;
+                
+                // Reload profiles to show updated status
+                loadProfiles();
+            } else if (data.success && data.status === 'connecting') {
+                // Still connecting - this is normal when waiting for QR scan
+                const whatsappStatus = data.whatsapp_status || 'unknown';
+                const whatsappResponse = data.whatsapp_response || {};
+                console.log(`Still connecting. WhatsApp status: ${whatsappStatus}, response:`, whatsappResponse);
+                
+                // Don't show error for connecting status - this is normal when waiting for QR scan
+                // Just keep checking status periodically
+                console.log('Profile is still connecting, continuing to check status...');
+            } else if (data.success && data.status === 'disconnected') {
+                // Connection failed or disconnected
+                const whatsappResponse = data.whatsapp_response || {};
+                let disconnectMessage = 'WhatsApp session was not established';
+                
+                if (whatsappResponse.message === 'session_not_found') {
+                    disconnectMessage = 'WhatsApp session was terminated';
+                } else if (whatsappResponse.message === 'session_not_connected') {
+                    disconnectMessage = 'WhatsApp disconnected from phone';
+                }
+                
+                document.getElementById('qrCodeContainer').innerHTML = `
+                    <div class="text-center text-warning">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <br><br>
+                        <p class="fw-bold">Disconnected</p>
+                        <p class="text-muted">${disconnectMessage}</p>
+                        <button class="btn btn-primary btn-sm" onclick="fetchQRCode('${profileId}')">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                        <br><br>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="closeQRModal()">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                `;
+                
+                // Stop checking status
+                if (qrRefreshInterval) {
+                    clearInterval(qrRefreshInterval);
+                    qrRefreshInterval = null;
+                }
+            }
+            // If not connected yet, keep checking
+        })
+        .catch(error => {
+            console.error('Failed to check connection status:', error);
+        });
+}
+
+function closeQRModal() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('qrCodeModal'));
+    if (modal) modal.hide();
+}
+
+function checkConnectionStatus(profileId = null) {
+    // This function is called by the button in QR modal
+    const targetProfileId = profileId || currentQRProfileId;
+    if (targetProfileId) {
+        checkConnectionStatusFromAPI(targetProfileId);
+    }
+}
+
+function refreshQRCode() {
+    if (currentQRProfileId) {
+        fetchQRCode(currentQRProfileId);
+    }
+}
+
+// Filter functions
+function showAllProfiles() {
+    displayProfiles();
+}
+
+function showConnectedProfiles() {
+    const filteredProfiles = profiles.filter(p => p.status === 'connected');
+    displayFilteredProfiles(filteredProfiles, 'Connected Profiles');
+}
+
+function showPendingProfiles() {
+    const filteredProfiles = profiles.filter(p => p.status === 'connecting');
+    displayFilteredProfiles(filteredProfiles, 'Connecting Profiles');
+}
+
+function showDisconnectedProfiles() {
+    const filteredProfiles = profiles.filter(p => p.status === 'disconnected' || p.status === 'error');
+    displayFilteredProfiles(filteredProfiles, 'Disconnected Profiles');
+}
+
+function displayFilteredProfiles(filteredProfiles, title) {
+    const container = document.getElementById('profilesContainer');
+    const emptyDiv = document.getElementById('profilesEmpty');
+    
+    if (filteredProfiles.length === 0) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i>
+                    No ${title.toLowerCase()} found
+                </div>
+            </div>
+        `;
+        emptyDiv.style.display = 'none';
+        return;
+    }
+    
+    emptyDiv.style.display = 'none';
+    
+    // Temporarily replace profiles array for display
+    const originalProfiles = profiles;
+    profiles = filteredProfiles;
+    displayProfiles();
+    profiles = originalProfiles;
+}
+
+function refreshProfiles() {
+    loadProfiles();
+    showNotification('Profiles refreshed', 'info');
+}
+
+function setupRealTimeUpdates() {
+    // Update profiles every 15 seconds
+    profilesRefreshInterval = setInterval(() => {
+        // Also update individual profile statuses
+        profiles.forEach(profile => {
+            if (profile.status === 'connecting' || profile.status === 'connected') {
+                enhancedFetch(`/api/profiles/${profile.id}/status`)
+                    .then(updatedProfile => {
+                        const index = profiles.findIndex(p => p.id === profile.id);
+                        if (index !== -1) {
+                            profiles[index] = updatedProfile;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Failed to update profile status:', error);
+                    });
+            }
+        });
+        
+        // Then reload all profiles
+        loadProfiles();
+    }, 15000);
+}
+
+function updateConnectionStatus() {
+    // Update connection status in navbar every 5 seconds
+    setInterval(() => {
+        updateProfileStats();
+    }, 5000);
+}
+
+// Proxy Management Functions
+let proxies = [];
+
+function loadProxies() {
+    enhancedFetch('/api/proxies')
+        .then(data => {
+            proxies = data || [];
+            displayProxies();
+            loadProxyOptions();
+        })
+        .catch(error => {
+            console.error('Failed to load proxies:', error);
+            showNotification('Failed to load proxies', 'error');
+        });
+}
+
+function displayProxies() {
+    const container = document.getElementById('proxiesContainer');
+    const emptyDiv = document.getElementById('proxiesEmpty');
+    
+    if (!proxies || proxies.length === 0) {
+        container.innerHTML = '';
+        emptyDiv.style.display = 'block';
+        return;
+    }
+    
+    emptyDiv.style.display = 'none';
+    
+    container.innerHTML = proxies.map(proxy => {
+        const statusColor = proxy.active ? 'success' : 'secondary';
+        const statusText = proxy.active ? 'Active' : 'Inactive';
+        
+        return `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card proxy-card h-100" data-proxy-id="${proxy.id}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">${proxy.name}</h6>
+                        <span class="badge bg-${statusColor}">${statusText}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="proxy-info mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-network-wired text-info me-2"></i>
+                                <span>${proxy.type.toUpperCase()} Proxy</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-server text-muted me-2"></i>
+                                <span>${proxy.host}:${proxy.port}</span>
+                            </div>
+                            ${proxy.username ? `
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-user text-muted me-2"></i>
+                                    <span>${proxy.username}</span>
+                                </div>
+                            ` : ''}
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-clock text-muted me-2"></i>
+                                <span>Timeout: ${proxy.timeout}s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="proxy-actions d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-info btn-sm" onclick="editProxy('${proxy.id}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-outline-${proxy.active ? 'warning' : 'success'} btn-sm" onclick="toggleProxy('${proxy.id}')">
+                                <i class="fas fa-${proxy.active ? 'pause' : 'play'}"></i> ${proxy.active ? 'Disable' : 'Enable'}
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteProxy('${proxy.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function showAddProxy() {
+    clearProxyForm();
+    const modal = new bootstrap.Modal(document.getElementById('addProxyModal'));
+    modal.show();
+}
+
+function clearProxyForm() {
+    const form = document.getElementById('addProxyForm');
+    if (form) {
+        form.reset();
+        form.removeAttribute('data-proxy-id');
+    }
+    document.getElementById('proxyFormTitle').textContent = 'Add New Proxy';
+}
+
+function saveProxy() {
+    const form = document.getElementById('addProxyForm');
+    if (!form) {
+        showNotification('Form not found', 'error');
+        return;
+    }
+    
+    const proxyId = form.getAttribute('data-proxy-id');
+    const isUpdate = !!proxyId;
+    
+    const proxyData = {
+        name: document.getElementById('proxyName').value,
+        type: document.getElementById('proxyType').value,
+        host: document.getElementById('proxyHost').value,
+        port: parseInt(document.getElementById('proxyPort').value),
+        timeout: parseInt(document.getElementById('proxyTimeout').value) || 30,
+        username: document.getElementById('proxyUsername').value || null,
+        password: document.getElementById('proxyPassword').value || null,
+        active: document.getElementById('proxyActive').checked
+    };
+    
+    if (!proxyData.name || !proxyData.host || !proxyData.port) {
+        showNotification('Name, host, and port are required', 'error');
+        return;
+    }
+    
+    const url = isUpdate ? `/api/proxies/${proxyId}` : '/api/proxies';
+    const method = isUpdate ? 'PUT' : 'POST';
+    
+    enhancedFetch(url, {
+        method: method,
+        body: JSON.stringify(proxyData)
+    })
+    .then(response => {
+        if (response.success) {
+            showNotification(`Proxy ${isUpdate ? 'updated' : 'created'} successfully`, 'success');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addProxyModal'));
+            modal.hide();
+            loadProxies();
+        } else {
+            showNotification(response.error || 'Failed to save proxy', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Failed to save proxy:', error);
+        showNotification('Failed to save proxy', 'error');
+    });
+}
+
+function editProxy(proxyId) {
+    const proxy = proxies.find(p => p.id === proxyId);
+    if (!proxy) {
+        showNotification('Proxy not found', 'error');
+        return;
+    }
+    
+    const form = document.getElementById('addProxyForm');
+    form.setAttribute('data-proxy-id', proxyId);
+    
+    document.getElementById('proxyName').value = proxy.name;
+    document.getElementById('proxyType').value = proxy.type;
+    document.getElementById('proxyHost').value = proxy.host;
+    document.getElementById('proxyPort').value = proxy.port;
+    document.getElementById('proxyTimeout').value = proxy.timeout || 30;
+    document.getElementById('proxyUsername').value = proxy.username || '';
+    document.getElementById('proxyPassword').value = proxy.password || '';
+    document.getElementById('proxyActive').checked = proxy.active;
+    
+    document.getElementById('proxyFormTitle').textContent = 'Edit Proxy';
+    
+    const modal = new bootstrap.Modal(document.getElementById('addProxyModal'));
+    modal.show();
+}
+
+function toggleProxy(proxyId) {
+    const proxy = proxies.find(p => p.id === proxyId);
+    if (!proxy) {
+        showNotification('Proxy not found', 'error');
+        return;
+    }
+    
+    const newStatus = !proxy.active;
+    
+    enhancedFetch(`/api/proxies/${proxyId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...proxy, active: newStatus })
+    })
+    .then(response => {
+        if (response.success) {
+            showNotification(`Proxy ${newStatus ? 'enabled' : 'disabled'} successfully`, 'success');
+            loadProxies();
+        } else {
+            showNotification(response.error || 'Failed to update proxy', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Failed to update proxy:', error);
+        showNotification('Failed to update proxy', 'error');
+    });
+}
+
+function deleteProxy(proxyId) {
+    if (!confirm('Are you sure you want to delete this proxy?')) {
+        return;
+    }
+    
+    enhancedFetch(`/api/proxies/${proxyId}`, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (response.success) {
+            showNotification('Proxy deleted successfully', 'success');
+            loadProxies();
+        } else {
+            showNotification(response.error || 'Failed to delete proxy', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Failed to delete proxy:', error);
+        showNotification('Failed to delete proxy', 'error');
+    });
+}
+
+function refreshProxies() {
+    loadProxies();
+    showNotification('Proxies refreshed', 'info');
+}
+
+function loadProxyOptions() {
+    const select = document.getElementById('profileProxy');
+    if (select) {
+        select.innerHTML = '<option value="">No Proxy</option>';
+        
+        // Add active proxies to the dropdown
+        proxies.filter(p => p.active).forEach(proxy => {
+            const option = document.createElement('option');
+            option.value = proxy.id;
+            option.textContent = `${proxy.name} (${proxy.host}:${proxy.port})`;
+            select.appendChild(option);
+        });
+    }
+}
+
+function showConnectionDetails() {
+    const modal = new bootstrap.Modal(document.getElementById('connectionDetailsModal'));
+    modal.show();
+    loadConnectionDetails();
+}
+
+function showNotification(message, type = 'info') {
+    const alertClass = type === 'success' ? 'alert-success' : 
+                      type === 'error' ? 'alert-danger' : 
+                      type === 'warning' ? 'alert-warning' : 'alert-info';
+                      
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} position-fixed top-0 end-0 m-3`;
+    notification.style.zIndex = '9999';
+    notification.innerHTML = `
+        <i class="fas fa-${getNotificationIcon(type)} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    document.body.appendChild(notification);
+    
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.remove();
+        }
+    }, 4000);
+}
+
+function getNotificationIcon(type) {
+    switch (type) {
+        case 'success': return 'check-circle';
+        case 'error': return 'times-circle';
+        case 'warning': return 'exclamation-triangle';
+        default: return 'info-circle';
+    }
+}
+
+// Clean up intervals when modal is hidden
+document.getElementById('qrCodeModal').addEventListener('hidden.bs.modal', function() {
+    if (qrRefreshInterval) {
+        clearInterval(qrRefreshInterval);
+        qrRefreshInterval = null;
+    }
+    currentQRProfileId = null;
+});
+
+// Clean up on page unload
+window.addEventListener('beforeunload', function() {
+    if (profilesRefreshInterval) clearInterval(profilesRefreshInterval);
+    if (qrRefreshInterval) clearInterval(qrRefreshInterval);
+});
+
+// Search and filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchProfiles');
+    const filterSelect = document.getElementById('filterProfiles');
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            filterProfiles();
+        });
+    }
+    
+    if (filterSelect) {
+        filterSelect.addEventListener('change', function() {
+            filterProfiles();
+        });
+    }
+});
+
+function filterProfiles() {
+    const searchTerm = document.getElementById('searchProfiles').value.toLowerCase();
+    const filterStatus = document.getElementById('filterProfiles').value;
+    
+    let filteredProfiles = profiles.filter(profile => {
+        const matchesSearch = profile.name.toLowerCase().includes(searchTerm) || 
+                            (profile.phone && profile.phone.includes(searchTerm));
+        const matchesFilter = filterStatus === '' || profile.status === filterStatus;
+        return matchesSearch && matchesFilter;
+    });
+    
+    displayFilteredProfiles(filteredProfiles, 'Filtered Profiles');
+}
+
+function cleanupSessions() {
+    if (!confirm('Are you sure you want to clean up all inactive sessions? This will force all profiles to reconnect.')) {
+        return;
+    }
+    enhancedFetch('/api/profiles/cleanup-sessions', { method: 'POST' })
+        .then(data => {
+            if (data.success) {
+                showNotification('All inactive sessions cleaned up successfully!', 'success');
+                loadProfiles(); // Reload profiles to show updated status
+            } else {
+                showNotification(data.error || 'Failed to clean up sessions', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to clean up sessions:', error);
+            showNotification('Failed to clean up sessions', 'error');
+        });
+}
+</script>
+{% endblock %} 
